@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting a city substation a week ahead · Research notes · Venturo</title>
+<meta name="post-month" content="2025-02">
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/Multi_GPU_ConfidenceInterval/Multi_GPU_ConfidenceInterval_V3_2502.py;Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="The first question I want to answer with this research is boringly practical: how much electricity will a city substation carry, one to two weeks from…">
+<link rel="canonical" href="https://venturo.au/research/forecasting-a-city-substation.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Forecasting a city substation a week ahead · Research notes · Venturo">
+<meta property="og:description" content="The first question I want to answer with this research is boringly practical: how much electricity will a city substation carry, one to two weeks from…">
+<meta property="og:url" content="https://venturo.au/research/forecasting-a-city-substation.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../index.html">Home</a>
+<a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../upcoming.html">Upcoming</a>
+<a class="current" href="index.html">Research</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<p class="note-date">February 2025 · Research note</p>
+<h1>Forecasting a city substation a week ahead</h1>
+
+<p>The first question I want to answer with this research is boringly practical: how much electricity will a city substation carry, one to two weeks from now? Not the whole grid: one substation, City Central 132/11kV in Sydney, which steps high-voltage transmission power down to something the streets around it can actually use. If you know next week's load early enough, you can plan maintenance around it, buy energy sensibly, and notice when reality starts drifting away from the plan. A day-ahead forecast is a trading tool. A week-ahead forecast is a planning tool, and it is much harder.</p>
+
+<p>The data is a record of the substation's demand in megawatts, sampled every fifteen minutes, alongside hourly weather for the area, temperature and relative humidity, resampled onto the same fifteen-minute grid. I chose the period early and kept it fixed, because the trap in forecasting research is quietly moving the goalposts: same data, same split, and every later model has to live with the honest comparison.</p>
+
+<h2>The model</h2>
+
+<p>The backbone is the model family I work with, GPI-DSSM. The name hides something quite simple. The history is chopped into steps and read by a Transformer encoder (the same kind of architecture behind language models, here paying attention to which past quarter-hours matter for predicting the future), and its output feeds a GRU, an older style of recurrent network that carries a summary forward step by step. Concretely: an embedding of width 16, attention with 4 heads, 3 encoder layers and a feed-forward width of 64, then a GRU with 2 layers and hidden width 32, and dropout at 0.2, meaning that during training a random fifth of the connections are switched off each pass, which keeps the network from memorising.</p>
+
+<p>The first version I ran on the cluster read 4032 steps of history (42 days of quarter-hourly readings) plus a copy of the same window from a year earlier, so the model can see what this stretch of calendar looked like last time. It then predicts the following 1344 steps, two weeks forward. A year-ago copy sounds like cheating until you notice how cheap it is: one extra input channel, and suddenly the model knows about the seasons without being told about them.</p>
+
+<figure class="fig">
+<p class="fig-finding">The first end-to-end run: a forecast curve laid over the substation's own record of the coming stretch.</p>
+<img src="img/mg_forecast_reference_window.png" alt="Forecast demand curve over the measured load of the reference window" loading="lazy">
+<figcaption>What to look at: measured demand at the substation in megawatts across the reference stretch, with the model's forecast for the coming fortnight drawn over it. The daily shape of city load, the morning and evening shoulders and the quiet overnight trough, is easy to follow, and the forecast tracks that shape. What it tells us: this was proof of machinery, not proof of skill. The pipeline could read weeks of history plus weather and hand back a believable curve. Whether the curve deserved any confidence is a question this picture cannot answer.</figcaption>
+</figure>
+
+<p>Running this on multiple GPUs was its own small project. PyTorch's data-parallel wrapper splits each batch across the cards; the first full runs used 4 V100 GPUs on the NCI Gadi cluster, three epochs at batch size 128 taking about 24 minutes and 58 compute-charge units. The model itself is tiny by modern standards, so most of the parallel win is in evaluating many candidate runs at once rather than one run very fast.</p>
+
+<h2>A band, not just a number</h2>
+
+<p>What I cared about most was not the forecast line but the band around it. A single predicted curve for next Wednesday at 6 pm is either right by luck or wrong; what a planner needs is a range and a sense of how confident the range is. The trick I started with is called Monte-Carlo dropout, and it is almost embarrassingly cheap. Dropout, the random switching-off of connections, is normally disabled when a model makes real predictions. If you leave it switched on and run the same input through the model many times, you get many slightly different forecasts, because each pass drops a different set of connections. The spread of those passes is a rough measure of how unsure the model is, and the 5th and 95th percentiles of the passes form a band that ought to contain the truth about 90 times in 100.</p>
+
+<p>It runs. The band comes out, the pipeline works end to end on the cluster, and the seed is fixed so the whole thing reproduces. And that is also where the honesty has to start: those percentiles were chosen by convention, not by checking. I had no evidence yet that the band contained the truth ninety-five times in a hundred, and as I would learn over the following year, raw bands from a neural network are usually far narrower than they should be. A band that looks confident and is wrong most of the time is worse than no band at all. It lets people plan on false comfort.</p>
+
+<figure class="fig">
+<p class="fig-finding">On untouched test weeks the machinery still produces a curve, for better or worse.</p>
+<img src="img/mg_forecast_test_windows.png" alt="Forecasts and measured demand across several held-out test weeks" loading="lazy">
+<figcaption>What to look at: several held-out weeks side by side, each panel showing the actual demand trace and the forecast the model committed to before it saw them. Some weeks hug the truth, others sit visibly high or low, and the differences between panels are the honest face of forecast uncertainty. What it tells us: a handful of windows is enough to show the pipeline generalises, and far too few to prove anything about accuracy. That shortage of evidence is the reason the later notes in this series spend so long on measurement instead of models.</figcaption>
+</figure>
+
+<p>Caveats while the work was this young were everywhere. Weather was joined to the demand log without any timezone correction, an error I would not discover for a long time. The two-week horizon and the long 42-day history were guesses rather than tuned choices. And the whole exercise measured accuracy on a handful of windows, not on a proper held-out year. But the machinery, data, split, multi-GPU training, a band around every forecast, was in place, and everything after this was about making that band mean something.</p>
+
+<figure class="fig">
+<p class="fig-finding">One reference window, redrawn by every generation of the model that followed: each design change moved the curve closer to the truth.</p>
+<img src="img/mg_design_evolution.png" alt="The same reference window forecast by successive model designs" loading="lazy">
+<figcaption>What to look at: the same reference stretch plotted once per design generation, from these first long-history runs to the later corrected and calibrated versions, each row a forecast in megawatts beside the measured load. The rows improve visibly as the ideas get better: shorter history, weather correction, honest calibration. What it tells us: progress in this project was almost invisible inside any single run and obvious when the same window was drawn back to back. It is also a quiet reminder that the first row was the one I was proudest of at the time.</figcaption>
+</figure>
+
+<nav class="note-nav">
+<a href="index.html">All research notes</a>
+<a href="three-quantile-models.html">Newer note →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

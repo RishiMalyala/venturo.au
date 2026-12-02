@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thirty-eight rooftops · Research notes · Venturo</title>
+<meta name="post-month" content="2026-11">
+<meta name="sources" content="Adv_Weather_Energy/unisolar/PROJECT_NOTES.md;Adv_Weather_Energy/unisolar/results_v1/compare/table_contexts.md">
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="The final test for a forecasting method is a context it was not designed in, so I moved the retrieval model to its opposite number: not one substation…">
+<link rel="canonical" href="https://venturo.au/research/thirty-eight-rooftops.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Thirty-eight rooftops · Research notes · Venturo">
+<meta property="og:description" content="The final test for a forecasting method is a context it was not designed in, so I moved the retrieval model to its opposite number: not one substation…">
+<meta property="og:url" content="https://venturo.au/research/thirty-eight-rooftops.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../index.html">Home</a>
+<a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../upcoming.html">Upcoming</a>
+<a class="current" href="index.html">Research</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<p class="note-date">November 2026 · Research note</p>
+<h1>Thirty-eight rooftops</h1>
+
+<p>The final test for a forecasting method is a context it was not designed in, so I moved the retrieval model to its opposite number: not one substation measuring demand, but thirty-eight campus buildings measuring what their rooftops pour back: rooftop photovoltaic generation, quarter-hourly, from the UNISOLAR network. Solar is where the regime problem is replaced by something harder and simpler at once: cloud. And the model that was built to correct last week for weather and news now has to correct it for the sky.</p>
+
+<p>Three data decisions shape every number below, so they come first. Four sites have coarse meters and were dropped, seven have too much missing data, and what remains is 38 usable buildings on a fixed local clock (the logging ran on wall time with daylight saving in it), which I converted to a fixed offset, because a forecast model should never be asked to learn a clock jump. Nameplate capacity from the metadata proved unreliable, so errors are reported as a percentage of a per-site capacity proxy fitted from the data itself, percent-of-typical-peak, comparable across roofs. And since real solar irradiance forecasts for the test window do not exist in the archive, I simulated them: a clear-sky-plus-cloud forecast whose error grows from about 17 percent on day one to 31 percent by day seven, the way real cloud forecasts decay. The test is 10,569 forecast origins from July 2021 to April 2022, each a seven-day horizon.</p>
+
+<h2>The scorecard</h2>
+
+<p>Baselines first, as percent error: copying yesterday's production profile gives 17.90; copying the last clear-sky day 16.54; the honest physical baseline (propagate measured performance through the forecast irradiance), 12.43. The strongest GPI-DSSM configurations from the demand project, re-tuned here: best single 11.49, three-seed ensemble 11.45. AWE-RAP: single model 9.43, seed spread 0.08; ensemble 9.28. That is 19 percent below the best old model and 25 percent below the physical baseline. With observed weather instead of simulated forecast, 7.21 against 9.42. Wins: 28 of 29 scoring contexts, under both weather regimes.</p>
+
+<figure class="fig">
+<p class="fig-finding">On roofs as on substations: retrieval beats regression, sky forecast included.</p>
+<img src="img/unisolar_scoreboard_vs_persistence.png" alt="Percent error of each model across the solar contexts" loading="lazy">
+<figcaption>What to look at: percent-of-capacity error per context, with persistence, the physical irradiance baseline, the tuned older models and the retrieval model lined up. The retrieval bars sit lowest in nearly all of them, including against the physical baseline that is handed the irradiance forecast for free. What it tells us: the gap between that physical baseline and retrieval is the value of learning each roof's own weather response instead of assuming one shared curve. A generic cloud-to-kilowatt law is respectable; the roof-specific one wins.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">Every model ages across the week; the retrieval line stays under the field the whole seven days.</p>
+<img src="img/us_mae_by_lead_day.png" alt="Solar forecast error by lead day for each model" loading="lazy">
+<figcaption>What to look at: percent error against how many days ahead the forecast reaches, one line per model. Everything degrades as the irradiance forecast does from day one to day seven, but the ordering barely moves: the retrieval line keeps its daylight under the others across the week. What it tells us: a seven-day solar forecast is really seven forecasts of cloud, and a model that has learned each roof's response to the sky keeps its advantage even as that response is built on steadily shakier ground.</figcaption>
+</figure>
+
+<p>The one context it loses is instructive because it is not an accuracy loss: on absolute bias, AWE-RAP sits at 0.21 percent while the old models sit at 0.02; its errors cancel tighter in the daily mean, and it gives up near-zero bias. A model built to chase level shifts does not average itself to zero; on any application where unbiasedness over months is the contract rather than per-step accuracy, that is the number to watch, and the fix is a recentering pass rather than a redesign. The formal test of whether the accuracy gap is real: Diebold-Mariano statistic -13.65, p = 2.1e-42 across the test origins. Against my own architecture in a context it was never tuned for, the retrieval method's edge survives at odds I would not bet against.</p>
+
+<figure class="fig">
+<p class="fig-finding">The sky sets the difficulty: the gain lives in the cloudy, changing weeks.</p>
+<img src="img/unisolar_sky_and_season.png" alt="Error by season and by cloud conditions" loading="lazy">
+<figcaption>What to look at: error through the test months and split by sky state. On steady clear weeks every model sits close; the separation between retrieval and the baselines opens in the changeable weeks, where the irradiance forecast is worst and copying last week, clear or not, is a gamble. What it tells us: difficulty is a property of the sky, not of the algorithm. The method earns exactly where forecasting is hard and concedes nothing where it is easy, which is the profile you want from a correction model.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The percentages rank models; the ragged edge of a single afternoon is where a forecast is actually used.</p>
+<img src="img/us_example_days.png" alt="Example held-out days at several roofs with forecast and measured output" loading="lazy">
+<figcaption>What to look at: individual held-out days at different roofs, measured output against forecast, clear mornings and afternoon cloud breaks alike. The daily arc is easy for everyone; the interest is in the ragged edges where cloud moves in, and how closely each forecast rides them. What it tells us: rooftop solar forecasting lives or dies on the shape of one afternoon. This is where a number becomes a decision: someone has to trust the curve while the sky is still arguing with it.</figcaption>
+</figure>
+
+<p>Honest caveats, some inherited and some found here. The irradiance forecasts are simulated: the ranking between models should hold, since every model faces the same lie, but absolute numbers would move against a real forecast service. The capacity proxy is a construction: percent errors are percent of my estimate of each roof's size, not of a certified kilowatt-peak. The weather station serving the campuses has its own gaps, patched, and the test is one year of one climate (no snow, two monsoons' worth of nothing, real Australian spring storms and nothing like a European November). And the dataset measures generation only; behind these numbers sit buildings whose consumption is a different problem entirely; a distribution operator needs both sides, and this note says nothing about the side that isn't sunlit.</p>
+
+<p>What it means for the research, plainly: a method whose wins came from analogs, transfer and error memory on one substation carried its weight to thirty-eight roofs it had never seen, with a different failure mode and a different metric, and won 28 of 29. The audit's lesson, that a forecaster needs a theory of why last week is wrong, looks less like a lesson about Sydney demand now, and more like the beginning of the thing itself. The band around the forecast, though (calibration on roofs), I have not rebuilt yet. That is the note I have not earned the right to write.</p>
+
+<nav class="note-nav">
+<a href="awe-rap-scorecard.html">← Older note</a>
+<a href="index.html">All research notes</a>
+</nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

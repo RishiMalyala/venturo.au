@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing bands around a solar forecast · Research notes · Venturo</title>
+<meta name="post-month" content="2026-08">
+<meta name="sources" content="Building_Level_Forecasts/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="The solar model could forecast; now it had to be honest about how unsure it was. I ported the Monte-Carlo dropout trick from the demand project: run the…">
+<link rel="canonical" href="https://venturo.au/research/solar-prediction-intervals.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Drawing bands around a solar forecast · Research notes · Venturo">
+<meta property="og:description" content="The solar model could forecast; now it had to be honest about how unsure it was. I ported the Monte-Carlo dropout trick from the demand project: run the…">
+<meta property="og:url" content="https://venturo.au/research/solar-prediction-intervals.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../index.html">Home</a>
+<a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../upcoming.html">Upcoming</a>
+<a class="current" href="index.html">Research</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<p class="note-date">August 2026 · Research note</p>
+<h1>Drawing bands around a solar forecast</h1>
+
+<p>The solar model could forecast; now it had to be honest about how unsure it was. I ported the Monte-Carlo dropout trick from the demand project: run the same day many times with dropout left switched on, take the spread of the passes, and draw the band between its low and high percentiles. Then I did something the demand project had taught me to do first and which I had been sloppy about since: I measured the band's coverage on validation data before believing anything else. The diagnostic printed it without ceremony: the raw 90 percent interval covered the truth about 18.08 percent of the time. Five times too narrow, and not even close.</p>
+
+<p>Why so narrow? Because dropout sampling measures the wrong thing. It asks how much the network's own weights wobble when you perturb them (model uncertainty), while nearly all of the real error is residual noise: the cloud that arrived twelve minutes early, the inverter that clipped, the sensor that drifted. The network can be perfectly certain and still be wrong, and on solar data it is. The band was a measure of the model's confidence, wearing a costume labelled uncertainty.</p>
+
+<h2>Importing a fix, meeting its twin</h2>
+
+<p>The fix was the additive residual calibration from the demand work: on held-out data, measure how far the truth actually escapes the drawn band and widen every band by that much. It worked almost immediately: raw coverage 17.27 percent became 89.81 against a 90 percent target, at a held-out mean absolute error of 6.5567 kW on the site I ran it on. A rerun agreed: raw 18.55, calibrated 89.81. The numbers carried a quiet warning, though. Calibration had to rescue a band that began five times too narrow; the widening was doing enormous heavy lifting, and a constant widened band is wide everywhere.</p>
+
+<p>Which is exactly where the familiar bug appeared. Inspecting the calibrated bands on a plot: at midnight, when generation is zero and the truth is a flat line, the band stayed thirteen to fourteen kilowatts wide. A band that wide around zero predicts nothing and protects no one. The cause was the same one I had met on the demand data: residuals were being grouped by position in the forecast horizon, the nth step ahead, rather than by clock hour. Errors are huge at noon and trivial at night; pooling them gives every hour the average width of all hours, so the night inherits midday's uncertainty. Grouping the calibration residuals by hour of day instead (96 bins across the quarter-hourly day, smoothed circularly so midnight borrows a little from 23:00 and 01:00) collapsed the night band and left the daytime one honest: calibrated coverage 88.17 against the same target.</p>
+
+<figure class="fig">
+<p class="fig-finding">Grouping the band by clock hour rather than forecast step collapses the midnight shelf.</p>
+<img src="img/blf_v19_heldout.png" alt="Held-out solar day where the calibrated band is narrow at night and wide at midday" loading="lazy">
+<figcaption>What to look at: a held-out day at the same site, measured output solid, forecast dashed, the calibrated interval shaded. Compare the overnight stretch with the earlier version's band: the flat line at zero now sits inside a band that closes almost to a line, while the band swells around the midday peak where the clouds do their damage. What it tells us: the same data, the same calibration idea, one grouping change, and the band finally spends its width where the uncertainty actually lives. The sun, not the horizon counter, sets the shape of doubt.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The forecaster behind the new bands trains exactly as quietly as before: the repair changed the statement of doubt, not the forecast.</p>
+<img src="img/blf_v19_losscurve.png" alt="Training and validation loss versus epoch for the hour-binned solar build" loading="lazy">
+<figcaption>What to look at: training and validation loss against epoch for the build that introduced hour-of-day calibration, the pair of curves descending and flattening side by side. What it tells us: the fix was applied to the uncertainty layer, and the forecaster never noticed. Keeping the two jobs separate, a model that predicts and a procedure that states doubt, is what makes a repair like this one possible at all: you can rewrite what the band means without retraining the curve it wraps.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The next build's training curve is once more uneventful, which is how you know the drama is all in the bands.</p>
+<img src="img/blf_v20_losscurve.png" alt="Training and validation loss versus epoch for the follow-up solar build" loading="lazy">
+<figcaption>What to look at: the same pair of loss curves against epoch for the follow-up build, dropping smoothly and staying together through the end of training. No spike, no divergence, nothing to read into. What it tells us: by this point in the project I had learned to distrust a training curve as evidence of anything about confidence. The losses looked the same in the version whose bands lied and the versions whose bands told the truth, which is precisely the separation I was trying to build.</figcaption>
+</figure>
+
+<p>With the shelf gone, a less dramatic bias remained. The forecast sat high in the middle of the day: about +0.39 kW overall, +0.65 across daytime hours, +1.93 between nine and noon, +2.20 from noon to three, and at each day's sharpest instant the model overreached by +15.8 kW on average; the calibrated upper band missed the actual daily peak on 14 of the 29 days it was checked on. A model that consistently guesses the top of the curve too high is flattering the weather. The remedy on the drawing board: subtract the hour-of-day median bias before drawing the band. Verified offline only so far, validation error improving from 0.0706 to 0.0634 with coverage unchanged at 91.40, and an offline verification is a promise to rerun, not a result.</p>
+
+<figure class="fig">
+<p class="fig-finding">With the night shelf gone the band breathes with the sun, but midday optimism is still visible at the peak.</p>
+<img src="img/blf_v20_heldout.png" alt="Held-out solar day with a band that narrows overnight and still runs under the true peak" loading="lazy">
+<figcaption>What to look at: the same held-out style of day, the shaded interval now hugging the overnight zeros, widening through the morning ramp and around the peak. Then look closely at the top of the curve: on the sharpest days the measured output pokes through the upper edge of the band. What it tells us: the hour-of-day fix cured the gross disease, and what remains is subtler, a forecast that flatters the sun at its strongest. A band can be correctly wide on average and still be systematically wrong exactly where the money is, at the peak.</figcaption>
+</figure>
+
+<p>The run logs from this month also record two less glamorous lessons. A memory blow-up: raising the data-loader worker count from 2 to 16 forked a 24 GB in-memory dataset once per worker and the job was killed at 64 GB. Parallelism has a price proportional to how much state you hand each worker. And a plotting crash from passing a pandas date index into an older matplotlib, fixed by converting to plain numbers first; the model was fine, the chart was not.</p>
+
+<p>Caveats, stated for the record: nearly all of this was run on a single building (the first site of Campus 1, rated 539.8 kWp, calibrated with a factor of 0.939543), and one roof is not a campus. The dataset is barely a year long, so summer calibration is one summer's opinion. And the bias correction had, at this point, only passed an offline check. But the core discovery was already portable and it rhymed exactly with the demand project: bands go wrong in the shape of the day, and any calibration that ignores the clock is averaging over two different problems.</p>
+
+<nav class="note-nav">
+<a href="mc-dropout-bands.html">← Older note</a>
+<a href="what-the-data-taught-me.html">Newer note →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

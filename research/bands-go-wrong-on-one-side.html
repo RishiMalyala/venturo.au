@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the band goes wrong on one side · Research notes · Venturo</title>
+<meta name="post-month" content="2026-10">
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="With the cleaned, re-timed data and a better-behaved training setup, the demand model finally looked excellent: mean absolute error on the evaluation…">
+<link rel="canonical" href="https://venturo.au/research/bands-go-wrong-on-one-side.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="When the band goes wrong on one side · Research notes · Venturo">
+<meta property="og:description" content="With the cleaned, re-timed data and a better-behaved training setup, the demand model finally looked excellent: mean absolute error on the evaluation…">
+<meta property="og:url" content="https://venturo.au/research/bands-go-wrong-on-one-side.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../index.html">Home</a>
+<a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../upcoming.html">Upcoming</a>
+<a class="current" href="index.html">Research</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<p class="note-date">October 2026 · Research note</p>
+<h1>When the band goes wrong on one side</h1>
+
+<p>With the cleaned, re-timed data and a better-behaved training setup, the demand model finally looked excellent: mean absolute error on the evaluation windows fell from 3.33 megawatts to 0.80. Charts of forecast against truth were beautiful. So I did the unglamorous thing and measured the band's coverage on the untouched test weeks, expecting a number near ninety-five. The number was 83.45 percent, and the failure had a shape that turned out to matter more than the headline.</p>
+
+<p>Of the misses, 16.53 percent of steps fell below the lower band and 0.02 percent above the upper. The band was not failing; one edge of it was failing, almost entirely, in one direction. A model can look adequately uncertain in aggregate and be confidently wrong on precisely the side that matters: for a grid operator, the load exceeding your upper estimate is the expensive direction, and here it was vanishingly rare while the model's median sat far too high.</p>
+
+<figure class="fig">
+<p class="fig-finding">Plot where the truth lands relative to the band and the misses crowd one edge, almost to the exclusion of the other.</p>
+<img src="img/mg_band_position.png" alt="Distribution of where the truth falls inside or outside the band, showing misses piling on one side" loading="lazy">
+<figcaption>What to look at: a density plot of where each held-out step sat relative to its band, from below the lower edge to above the upper edge, alongside the error distribution. The misses form a lump at the low edge while the high edge stays almost empty. What it tells us: the headline coverage hides a one-sided story. Calibration was fitted on one stretch of calendar and applied to another, and the two worlds sit at different levels. A band can be perfectly honest about the weeks it was measured on and structurally blind to the weeks it meets.</figcaption>
+</figure>
+
+<h2>Reading the asymmetry</h2>
+
+<p>The diagnostics told the same story from several angles. The spread of errors was wider in test than in calibration: the residuals had standard deviation 15.5 there against 9.5 on the calibration stretch, with the mean coming down from 39.3 to 33.9 (the scale here being the conformity units, not megawatts directly). The fitted widening was already screaming: the lower quantile needed 16.16 units of widening against a mere 2.19 on top, 7.4 times more room on the downside. And the model's median exceeded the actual demand on 92.1 percent of test steps versus 72.3 percent in calibration: in test weeks, the model simply over-called the load, nearly always.</p>
+
+<figure class="fig">
+<p class="fig-finding">The model keeps forecasting a city that has already left: its recent memory points high while the measured load sits lower.</p>
+<img src="img/mg_level_shift.png" alt="Recent measured demand and the model's persistently high forecast across a level shift" loading="lazy">
+<figcaption>What to look at: the recent stretch of measured demand and the model's recent forecasts drawn together, the forecast line riding consistently above the truth after the load steps down to a new level. The gap is not noise; it is an offset that persists. What it tells us: demand fell for reasons outside the model's inputs, and its memory, built from weeks of the old level, keeps predicting that city. This is the level shift hiding inside every one-sided statistic in this note: the widening cannot fix a forecast anchored to a world that has gone.</figcaption>
+</figure>
+
+<p>The tempting fix was brute force: force the lower edge to honour its promise by putting a floor under the widening until calibration coverage hit 95.00. It did, at width 19.78, and on test the coverage duly rose, to 98.30, at width 17.09. Over-covered, wastefully. Because the widening was a single number, buying the missing 16 percent on the downside meant paying for a band roughly twenty megawatts wide at midnight around a load that barely moves at midnight. A shelf, again: a flat, fat lower edge doing nothing for anyone. I could see the shape of the wrong answer much faster than I could find the right one.</p>
+
+<figure class="fig">
+<p class="fig-finding">Wide bands do cover the easy hours: plot width against error and the shelf becomes visible as dead weight.</p>
+<img src="img/mg_adaptivity.png" alt="Band width versus actual error showing wide bands where little uncertainty lives" loading="lazy">
+<figcaption>What to look at: each held-out step plotted with the width of its band against the error the model actually made. A cloud that should hug the diagonal instead fans out: steps with tiny errors carry bands as fat as the difficult ones. What it tells us: coverage bought by brute-force widening is paid for in width spent on hours that needed none. The band is not adapting to difficulty; it is a constant wearing the costume of adaptivity, which is exactly the failure the midnight shelf made visible on the solar side of this research.</figcaption>
+</figure>
+
+<p>I also tested the obvious covariate hypothesis, that the misses clustered in the flat overnight load, where a fixed-width band is proportionally absurd. They did not: coverage across load strata stayed between 80.6 and 88.7 percent, uniformly short of target everywhere. The problem was not one corner of the clock; it was that the model's errors in the test period were systematically shifted, and no amount of geometric cleverness fixes a shifted mean.</p>
+
+<figure class="fig">
+<p class="fig-finding">Hour by hour the band is wrong in opposite directions: too wide where the load sleeps, too narrow where it works.</p>
+<img src="img/mg_hourly_coverage.png" alt="Band coverage and width by hour of day, night over-covered and day under-covered" loading="lazy">
+<figcaption>What to look at: coverage and band width laid out across the twenty-four hours, each hour standing against the level the band promised. The overnight hours sit comfortably above target behind over-wide bands while the working hours sag below it on narrower ones. What it tells us: a single widening smears two different problems into one average, generous to the predictable night and stingy with the uncertain day. The clock was quietly asking to be part of the calibration, the same request the solar data had already made in louder terms.</figcaption>
+</figure>
+
+<h2>The baseline refuses to be dismissed</h2>
+
+<p>Two more humble findings from the same stretch. First, weekly persistence, copy last week, was a genuine force here, managing errors of 3.10 megawatts on the calibration stretch and 2.39 on test, while the deep model carried 6.30 and 6.75. The deep model's raw bands still looked tighter. Better point accuracy and honest bands turned out to be independent achievements, and this data had the second one in the worse model. Second, a plain gradient-boosted tree on the ratio of this week's demand to last week's hit 2.35 on test, essentially level with persistence, with a small bias of +0.2 megawatts. Nothing about the situation demanded a Transformer; it demanded someone admitting which model was actually forecasting.</p>
+
+<p>What this note is really about is asymmetry as a symptom. When misses pile onto one edge, the calibration period and the test period differ in some structural way (a level, a regime, a phase of the city), and the widening is being asked to average two different worlds into one number. The conformal machinery guarantees the calibration coverage almost by construction; what it cannot guarantee, ever, is that the weeks you measured resemble the weeks you meet. The next thing to do was stop pretending they must and make the calibration honest about which weeks it spoke for, which is the story of the following note.</p>
+
+<nav class="note-nav">
+<a href="what-the-data-taught-me.html">← Older note</a>
+<a href="calibrating-the-95-percent-band.html">Newer note →</a>
+<a href="index.html">All research notes</a>
+</nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

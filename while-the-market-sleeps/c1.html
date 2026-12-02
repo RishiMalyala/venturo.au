@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="source" content="c1"><title>Night and Day · While the Market Sleeps · Venturo</title>
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="Over ten years, the 17 chip stocks in the Nasdaq-100 made almost all of their gains while the market was closed. Owned only overnight, from the 4 pm close…">
+<link rel="canonical" href="https://venturo.au/while-the-market-sleeps/c1.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Night and Day · While the Market Sleeps · Venturo">
+<meta property="og:description" content="Over ten years, the 17 chip stocks in the Nasdaq-100 made almost all of their gains while the market was closed. Owned only overnight, from the 4 pm close…">
+<meta property="og:url" content="https://venturo.au/while-the-market-sleeps/c1.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<div class="book-topbar"><a href="../index.html">&larr; Venturo</a></div>
+<header class="book-masthead"><p class="book-title"><a href="index.html">While the Market Sleeps</a></p><p class="book-sub">Ten Years of Nights, Five Months of Looking &middot; Rishi &middot; November 2026</p><nav class="book-menu"><a href="preface.html">Preface</a><a href="intro.html">Introduction</a><a class="current" href="c1.html">Night and Day</a><a href="c2.html">Renting the Night</a><a href="c3.html">Collecting the Rent</a><a href="c4.html">Just the Shares</a><a href="c5.html">Gearing Up</a><a href="c6.html">The Swing Year</a><a href="c6-1.html">Oil in a Crisis Year</a><a href="c6-2.html">The Crash</a><a href="c7.html">The Next-Gen Market Bet</a><a href="c7-1.html">The Night Shift</a><a href="end.html">VIII. Parting Thoughts</a><a href="While_the_Market_Sleeps.pdf">Full book as PDF</a></nav></header>
+<main>
+<article class="chapter">
+<p class="chap-kicker">Chapter I</p><h1 class="chap-title">Night and Day</h1>
+<nav class="chapter-toc"><p class="chapter-toc-head">In this chapter:</p><ul class="chapter-toc-list"><li><a href="#sec-1">Splitting the day in two</a><ul><li><a href="#sec-2">The days are not empty</a></li><li><a href="#sec-3">Is it just chips?</a></li><li><a href="#sec-4">Minute by minute</a></li></ul></li><li><a href="#sec-5">Who trades at the open, and who trades at the close</a><ul><li><a href="#sec-6">Who is on the other side</a></li></ul></li><li><a href="#sec-7">What I take from all this</a></li><li><a href="#sec-8">What this leaves open</a></li><li><a href="#sec-9">In the news</a></li><li><a href="#sec-10">Words I use in this chapter</a></li><li><a href="#sec-11">How I worked this out</a></li></ul></nav>
+<div class="abstract"><p>Over ten years, the 17 chip stocks in the Nasdaq-100 made almost all of their gains while the market was closed. Owned only overnight,
+from the 4 pm close to the next 9:30 open, $10,000 became $119,700; owned only during trading hours, $12,600. Every one of the 17
+earned more at night. The days swung harder in both directions, but their ups and downs cancelled out, while the nights kept a little
+of what they made. The S&amp;P 500 shows the same pattern, only quieter. Minute-by-minute prices say that by 9:30 most of an average
+day's gain is already in the price. And the two edges of the day belong to different crowds: big funds crowd into the close, small
+investors pile in at the open. Everything else in this dissertation is built on that one fact, so this chapter makes sure it is real.</p></div>
+<blockquote class="epigraph"><p>“Brew Another Pot, Robinhood's 24-Hour Stock Trading Is Here”</p><cite><a href="https://news.bloombergtax.com/daily-tax-report-international/brew-another-pot-robinhoods-24-hour-stock-trading-is-here">Bloomberg, 17 May 2023</a></cite></blockquote>
+<figure class="fig fig-tall photo"><img src="img/photo-nasdaq.jpg" alt="" loading="lazy"><figcaption>The Nasdaq MarketSite in Times Square. The 17 stocks in this chapter are the chip companies in the Nasdaq-100
+with ten years of history. Photo: ajay_suresh, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, via
+<a href="https://commons.wikimedia.org/wiki/File:Nasdaq_MarketSite_(51494550508).jpg">Wikimedia Commons</a>.</figcaption></figure>
+<p>The <a class="chref" href="intro.html">Introduction</a> ended on a question I had to answer first: is the overnight pattern even there in the stocks I
+care about, how big is it, and who is on the other side of it? Nodding along to a research paper about “the market”, or to a
+confident stranger on Instagram at midnight (which, as the Preface admits, is how all of this started), is one thing; splitting your
+own stocks and seeing the number is another.</p>
+<p>So this chapter does no trading: no costs, no borrowing, no options. It takes the price history of a group of companies and cuts each
+day in two. If the effect is not there in the raw prices, nothing I build on top of it later can rescue it.</p>
+<h2 id="sec-1">Splitting the day in two</h2>
+<p>The night (close to next open) and the day (open to close), as set out in the <a class="chref" href="intro.html">Introduction</a>, multiply to exactly
+what a buy-and-hold investor earned, the way the two halves of a football match add up to the final score. There is no model in it and
+no parameter to tune. A weekend counts as one night. A dividend counts on the night it is paid, so the night is not blamed for the drop
+in price when the cash leaves the company.</p>
+<p>I did this for every chip company in the Nasdaq-100 with ten years of history: Nvidia, Broadcom, AMD, Micron, Intel, Texas
+Instruments, Qualcomm and ten more, every trading day from November 2016 to November 2026, equal amounts in each. Why chips? They were
+the stocks everyone was talking about, and they move a lot, so a night effect should be easy to see.</p>
+<p>I expected the night to win a little. It won the way a grown-up wins at arm wrestling against a toddler.</p>
+<figure id="fig-1-F01" class="fig fig-tall"><p class="fig-finding">Figure 1: All 17 chip stocks made more at night than during the day.</p><img src="img/1-F01.png" alt="All 17 chip stocks made more at night than during the day" loading="lazy"><figcaption>One row per chip stock. The dark blue bar is how much the
+stock grew per year if you owned it only overnight (4 pm to 9:30 am); the grey bar is the same for owning it only during the trading
+day. Bars to the left of zero mean that part lost money.</figcaption></figure>
+<p>In <a class="figref" href="#fig-1-F01">Figure 1</a>, the dark night bar is longer than the grey day bar for every single stock: all 17. Nvidia, the star of the decade,
+grew about 48% a year overnight and about 2.5% a year in the day; the typical chip stock about 24% at night and about 2% in the day.
+Six of the 17 actually lost money in the daytime over ten years, even though the companies themselves did fine. What matters is the
+consistency: not a fluke of one or two big stocks, but the same picture seventeen times, from the graphics chips inside data centres to
+the humble analog parts in cars and washing machines.</p>
+<div class="table-wrap"><table><thead><tr><th>$10,000 owned for 10 years</th><th>Becomes</th><th>Per year</th><th>Sessions up</th></tr></thead><tbody><tr><td>Chip stocks, nights only</td><td>$119,700</td><td>+28.2%</td><td>55.5%</td></tr><tr><td>Chip stocks, days only</td><td>$12,600</td><td>+2.3%</td><td>52.2%</td></tr><tr><td>S&amp;P 500, nights only</td><td>$29,000</td><td>+11.3%</td><td>57.0%</td></tr><tr><td>S&amp;P 500, days only</td><td>$13,000</td><td>+2.7%</td><td>53.8%</td></tr></tbody></table></div>
+<p class="table-cap">$10,000 owned for 10 years, November 2016 to November 2026, everything reinvested, no trading costs.
+“Sessions up” is the share of nights (or days) that ended higher than they started.</p>
+<p>Buy the chips at 4 pm, sell at 9:30, put everything back in at 4 pm, repeat for ten years: $10,000 ends at $119,700, about twelve
+times the start, +28.2% a year. Do the opposite, owning the same companies only from 9:30 to 4 pm, and you end with $12,600, +2.3% a
+year. That is a lot of screen time for not very much money. The S&amp;P 500 has the same shape, only calmer: $29,000 at night against
+$13,000 in the day.</p>
+<p>The last column surprised me most. Chip nights ended higher 55.5% of the time, chip days 52.2%. A night is barely better than a coin
+toss. But a coin that comes up heads 55.5% of the time, tossed every trading day for ten years with the winnings reinvested, is a very
+different coin from one at 52.2%. Casinos have built whole buildings on smaller edges than that.</p>
+<h3 id="sec-2">The days are not empty</h3>
+<p>The obvious explanation would be that nothing happens in the day. That is wrong. The days move more than the nights, but their ups and
+downs cancel out, while the nights drift steadily upward.</p>
+<p>I am glad I am not the first to notice, because a pattern this strong in a market this watched should make anyone suspicious of their
+own spreadsheet. Economists at the New York Fed found the same thing for the whole market and called it
+<a href="https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf">the overnight drift</a>: returns pile up in the hours
+after the US close, linked to orders left unfilled at 4 pm, whose working-through in the following hours seems to push prices up. That
+is built on far more data than mine, and it matches what I see in the chips.</p>
+<figure id="fig-1-F02" class="fig fig-wide"><p class="fig-finding">Figure 2: The day moves more, but its ups and downs cancel out.</p><img src="img/1-F02.png" alt="The day moves more, but its ups and downs cancel out" loading="lazy"><figcaption>Left panel = nights, right panel = days. Every gain is added to
+the top line and every fall to the bottom (dashed) line; the black line is the two added together, the net. Units are percentage points
+added up over 10 years.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F02">Figure 2</a> keeps two tally sheets: the top line is every gain so far, the dashed bottom line every loss, the black line what is
+left. In the days panel the outer lines spread far apart, +1,612 points of gains and −1,551 of losses, and almost exactly
+cancel, leaving +61. In the nights panel the moves are smaller, +1,397 and −1,123, but they leave +274, more than four times
+what the days kept. The day is busy, loud and dramatic, and gets you nowhere; the night is the friend who earns less but saves steadily.</p>
+<p class="claim">The night wins by keeping more of what it makes, not by making bigger jumps.</p>
+<figure id="fig-1-F03" class="fig fig-wide"><p class="fig-finding">Figure 3: On an average up day or down day, the daytime move is bigger.</p><img src="img/1-F03.png" alt="On an average up day or down day, the daytime move is bigger" loading="lazy"><figcaption>For each stock: left, the average gain on sessions that
+went up; right, the average loss on sessions that went down. Orange = nights, green = days.</figcaption></figure>
+<p>In <a class="figref" href="#fig-1-F03">Figure 3</a> the green day bars are longer on both sides for almost every stock: a day that goes up goes further than a night, and
+so does a day that goes down. For the portfolio the average up day was +1.23% and the average down day −1.29%, against about
+±1.00% for a night. On $10,000, a good day gains a bit more than a hundred dollars, a bad day loses a bit more than that, and good
+days are only slightly more common. Hence the flat black line in <a class="figref" href="#fig-1-F02">Figure 2</a>: bigger swings mostly mean a bumpier ride to the same
+place.</p>
+<figure id="fig-1-F04" class="fig fig-wide"><p class="fig-finding">Figure 4: Nights go up more often, and that is where the money comes from.</p><img src="img/1-F04.png" alt="Nights go up more often, and that is where the money comes from" loading="lazy"><figcaption>Left: the share of nights (orange) and days (green)
+that ended higher, per stock; the dotted line is 50%. Right: all gains (right of zero) and all losses (left, pale) added up over 10
+years; the black dot is what is left.</figcaption></figure>
+<p>So how do the nights win? In the left panel of <a class="figref" href="#fig-1-F04">Figure 4</a>, the nights ended higher more often than the days in 16 of 17 stocks. In
+the right panel, after gains and losses are netted, the day's black dots sit close to zero and the night's clearly to the right.</p>
+<p>The mechanism is almost boring (boring, I have learned, is a compliment in investing): a slightly better than even chance of a slightly
+positive outcome, repeated about two and a half thousand times and compounded, takes $10,000 to $119,700. A tilt this small is also
+fragile. A trading cost, a tax or a shift in who trades when can wipe it out, which is what the later chapters are about, and why I am
+not jumping from this table straight to “so buy at the close”.</p>
+<h3 id="sec-3">Is it just chips?</h3>
+<p>Chips had an extraordinary decade, so maybe the night effect is just a side effect of owning the hottest sector on earth.</p>
+<figure id="fig-1-F05" class="fig fig-wide"><p class="fig-finding">Figure 5: The whole market shows the same night effect, only smaller.</p><img src="img/1-F05.png" alt="The whole market shows the same night effect, only smaller" loading="lazy"><figcaption>Four bars in each panel: chip stocks at night, chip stocks
+in the day, the S&amp;P 500 at night, the S&amp;P 500 in the day. Left: growth per year. Middle: share of sessions that ended higher. Right: the
+typical size of the swings in a year (a bigger number = a bumpier ride).</figcaption></figure>
+<p>In the left panel of <a class="figref" href="#fig-1-F05">Figure 5</a>, the S&amp;P 500 also grew mostly at night, +11.3% a year against +2.7% in the day; the chips do the
+same with bigger numbers, +28.2% against +2.3%. In the middle panel the night bars are taller for both. The right panel is the quietly
+important one: the chip nights were a smoother ride than the chip days. That runs against the instinct that the night is the scary
+part, when news lands and you can only lie awake refreshing your phone. Sometimes it is, and <a class="chref" href="c6-2.html">Chapter VIc</a> is about
+exactly those nights in the COVID crash. But over an ordinary decade, the chip nights both made the money and had the gentler swings.
+The chips are a louder version of something the whole market does, and the place where the effect is biggest in dollars.</p>
+<h3 id="sec-4">Minute by minute</h3>
+<p>Two prices a day say the gain happens somewhere between 4 pm and 9:30, but not whether the price holds it through the morning, gives it
+back by lunchtime, or makes it all in the first minute. Later in the year I downloaded ten years of one-minute prices for every
+Nasdaq-100 stock, about 100 million of them.</p>
+<figure id="fig-1-F06" class="fig fig-wide"><p class="fig-finding">Figure 6: By 9:30 the night has already delivered most of the day's gain.</p><img src="img/1-F06.png" alt="By 9:30 the night has already delivered most of the day&#x27;s gain" loading="lazy"><figcaption>The average gain per $10,000 of stock since the
+previous 4 pm close, minute by minute through the next trading day, averaged over 2,513 days. Orange: the 17 chip stocks of this
+chapter. Blue: the 15 big tech stocks of <a class="chref" href="c2.html">Chapters II</a> and <a class="chref" href="c3.html">III</a>. The grey strip is the night, when the market is closed, so the line just
+joins the close to the opening price.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F06">Figure 6</a> stacks 2,513 days on top of each other. Look at how high the orange line already is when it leaves the grey strip: for
+the chips, $10.48 of the average day's $12.91, 81%, is there at 9:30. The next six and a half hours add only about $2.43, and get
+there after a dip below the opening level around 11:00. The blue line, the big tech stocks of <a class="chref" href="c2.html">Chapter II</a> and
+<a class="chref" href="c3.html">Chapter III</a>, looks the same: $9.41 of $13.38 is in the price by 9:30.</p>
+<p>So on an average day, by the time the market opens and most people can do anything, most of the gain has already happened. Buy at the
+open and you buy after the good part; sell at the open and you have collected most of it. It is also a thin slice: about ten dollars
+per $10,000 a day, which becomes $119,700 only because it is collected and reinvested every day for ten years. Anything that costs
+even a few dollars per $10,000 each time you trade eats a large part of it; <a class="chref" href="c4.html">Chapter IV</a> comes back to that.</p>
+<h2 id="sec-5">Who trades at the open, and who trades at the close</h2>
+<p>Anyone trying to capture the night has to buy at one edge of the day and sell at the other. So I wanted to know what those edges look
+like: how busy they are, how much it costs to trade there, and who is doing the trading.</p>
+<p>Big funds trade into the close. At 4 pm the exchange does not just stop: it collects every order that wants the closing price and
+matches them all in one go, at one price, which becomes the official close. This closing auction is now one of the biggest single
+events of the trading day, as <a href="https://www.cboe.com/insights/posts/the-impact-closing-auctions-have-on-volumes/">Cboe has
+documented</a>. Index funds love it: the index is calculated from closing prices, so this is the one moment they can trade at exactly the
+price they are measured against. A fund that has to buy millions of dollars of Nvidia because new money came in that day will very
+often do it right there.</p>
+<p>Small investors pile in at the open, and they no longer stop at the bell. In May 2023 Robinhood
+<a href="https://robinhood.com/us/en/newsroom/the-robinhood-24-hour-market-is-here">opened a 24-hour market</a> for popular stocks (the news in
+this chapter's epigraph); by March 2024 its customers had
+<a href="https://robinhood.com/us/en/newsroom/robinhood-24-hour-market-reaches-10b-in-total-volume-traded-overnight/">traded more than
+$10 billion overnight</a>. But the big orders are not filled at night. For the large money, the
+night is still a gap between two auctions.</p>
+<figure id="fig-1-F07" class="fig fig-tall"><p class="fig-finding">Figure 7: Trading is busiest at the open and at the close.</p><img src="img/1-F07.png" alt="Trading is busiest at the open and at the close" loading="lazy"><figcaption>The share of each day's shares traded in every 5-minute slot from
+9:30 am to 4 pm, for Nvidia, Micron and Broadcom (average of the last 59 trading days). The tall bars on the right are trading in the 4 pm
+closing auction and after hours.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F07">Figure 7</a> spreads a typical day's trading over five-minute slots for three of the biggest chip stocks. The day is shaped like a
+smile: a rush at 9:30, a quiet middle where each slot holds only a sliver of the volume, and the biggest rush of all at 4:00. (The minute
+volume data does not separate the closing auction from after-hours trades, so the tall right-hand bars carry both.) The two moments this
+thesis trades at are the busiest of the day, which usually makes them the easiest to trade without moving the price. They are also
+where two very different crowds turn up.</p>
+<figure id="fig-1-F08" class="fig fig-tall"><p class="fig-finding">Figure 8: The first minute alone holds 6 to 10% of the day's trading.</p><img src="img/1-F08.png" alt="The first minute alone holds 6 to 10% of the day&#x27;s trading" loading="lazy"><figcaption>A zoom into the first 15 and the last 15 minutes, minute by
+minute (note the scale: each step up is about double). The dotted line at the bottom is a typical midday minute.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F08">Figure 8</a> zooms into the first and last fifteen minutes. It uses a log scale, where each step up is about double the one below, so
+bars that look only a little taller are much taller; the dotted line is a typical midday minute. The opening minute is extraordinary.
+Nvidia trades 9.6% of its whole day in the 9:30 minute alone, 69 times a midday minute: the doors opening on the first morning of a big
+sale. By 9:35 it is down to 4 to 5 times a midday minute, then it drifts down through the morning and builds again into the close. Across
+the chips, the first minute holds between 6% and 10% of the day's trading.</p>
+<p>That first minute is the opening auction, the morning twin of the closing one: all the orders that piled up overnight are matched at
+one price, the official open. It is the moment the night is settled. Whatever the world decided while New York slept gets turned into
+a price here.</p>
+<figure id="fig-1-F09" class="fig fig-tall"><p class="fig-finding">Figure 9: Two kinds of chip stock: open-heavy and close-heavy.</p><img src="img/1-F09.png" alt="Two kinds of chip stock: open-heavy and close-heavy" loading="lazy"><figcaption>Each dot is one chip stock. Across: share of the day's trading in
+the first 30 minutes. Up: share at the close (last 30 minutes plus the closing auction).</figcaption></figure>
+<p>Not every chip stock has the same smile. In <a class="figref" href="#fig-1-F09">Figure 9</a> the dots split into two groups. Nvidia, AMD and Micron sit bottom right:
+about 21% of their trading happens in the first 30 minutes. These are the open-heavy stocks. Texas Instruments, Analog Devices and NXP
+sit top left: about 51% of their trading happens at the close, auction included. Half of the day's business in the last half hour and
+the auction is an enormous concentration.</p>
+<p>My guess on first seeing this: the open-heavy names are the ones you hear about on social media and see on the front page of a trading
+app; the close-heavy names sit quietly in pension funds and index funds. If so, the two edges of the day are owned by different people.
+The next graphs test that.</p>
+<figure id="fig-1-F10" class="fig fig-tall"><p class="fig-finding">Figure 10: The cheapest time to trade is the last 30 minutes.</p><img src="img/1-F10.png" alt="The cheapest time to trade is the last 30 minutes" loading="lazy"><figcaption>How far the price moves for each dollar traded, slot by slot,
+compared with a stock's typical slot (1x). Lower = cheaper to trade, because a big order moves the price less.</figcaption></figure>
+<p>Before the “who”, one more “when”. <a class="figref" href="#fig-1-F10">Figure 10</a> measures how expensive it is to trade at each point in the day, not in fees but in price
+impact. Buy a lot of something at once and you use up the sellers at the current price and pay a little more to the next ones; a large
+order pushes a thin market against you and barely moves a deep one. The line drops towards the end of the day: all 19 chip stocks are
+cheapest to trade near the close, and for the typical chip the last 30 minutes cost 0.44x a normal slot. (The Nasdaq-100 has 19 chip
+stocks today; only 17 have the full ten years of history, so the trading-time graphs use 19 and the return graphs 17.)</p>
+<p>That is why <a class="chref" href="c4.html">Chapter IV</a> buys in the closing auction: if you buy at the close every single day, you want the moment when
+buying costs the least, when the big funds are there with the other side of your trade.</p>
+<h3 id="sec-6">Who is on the other side</h3>
+<p>Now for who. In the United States, a big share of small investors' orders never goes to an exchange. When you press “buy” in a
+trading app, the app usually sends the order to a wholesaler, a large trading firm that fills it out of its own inventory. So the
+regulator FINRA's data on wholesalers is a good fingerprint for retail trading: the more of a stock's volume goes through them, the more
+of it is small investors.</p>
+<figure id="fig-1-F11" class="fig fig-wide"><p class="fig-finding">Figure 11: Small investors are a big part of Nvidia and AMD, a small part of TI and ADI.</p><img src="img/1-F11.png" alt="Small investors are a big part of Nvidia and AMD, a small part of TI and ADI" loading="lazy"><figcaption>Where each stock's shares were traded,
+from regulator (FINRA) data, Nov 2023 to Nov 2026. Orange = wholesalers such as Citadel and Virtu that fill orders sent by apps like
+Robinhood (small investors). Blue = dark pools and purple = bank desks (mostly big funds). Grey = the exchanges, including the opening
+and closing auctions.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F11">Figure 11</a> breaks each stock's volume into where it was traded, over the three years from November 2023 that FINRA publishes. Watch
+the orange slice, the wholesalers. It is wildly different in size: about 37% of AMD and Nvidia trading and 24% for Micron, but only
+4 to 6% for Texas Instruments, Analog Devices, NXP and Microchip. More than a third of the Nvidia shares that change hands are bought or
+sold by people like you and me, through an app; for Texas Instruments it is a sliver, and the rest is institutions.</p>
+<figure id="fig-1-F12" class="fig fig-wide"><p class="fig-finding">Figure 12: Where small investors trade more, more trading happens at the open.</p><img src="img/1-F12.png" alt="Where small investors trade more, more trading happens at the open" loading="lazy"><figcaption>Each dot is a chip stock. Across (both panels):
+the small-investor share from the previous graph. Left panel, up: share traded in the first 30 minutes. Right panel, up: share traded at
+the close.</figcaption></figure>
+<p><a class="figref" href="#fig-1-F12">Figure 12</a> puts the “who” and the “when” on one picture. The left cloud rises and the right cloud falls: the more a stock is
+traded by small investors, the more of its day is crowded into the opening half hour and the less into the close. My guess from
+<a class="figref" href="#fig-1-F09">Figure 9</a>, confirmed.</p>
+<p>Why would that matter for the night? Overnight, news and opinions pile up. Many small investors decide in the evening, or over
+breakfast, that they want a stock, and their orders all arrive at the open. If more of them want to buy than sell, that crowd pushes up
+the opening price. So the night starts at a price set by the funds' auction and ends at a price set by the morning rush. I cannot prove
+from this data that this is the whole story, and the New York Fed's unfilled-orders explanation points at the same two moments from a
+different angle. But it fits every graph in this chapter, and it tells me where to look when the pattern changes.</p>
+<figure id="fig-1-F13" class="fig fig-wide"><p class="fig-finding">Figure 13: The small-investor share changes over time.</p><img src="img/1-F13.png" alt="The small-investor share changes over time" loading="lazy"><figcaption>The small-investor (wholesaler) share of trading, week by week, for
+Nvidia, Micron, Broadcom and the typical chip stock (black line, grey band = middle half of the 19).</figcaption></figure>
+<p>And who trades a stock does change. In <a class="figref" href="#fig-1-F13">Figure 13</a>, Nvidia's small-investor share fell from about 48% to about 24% over three years
+as big funds piled in; Micron went the other way, from about 16% to 32%. This is the graph that keeps me honest. If the pattern comes
+from who trades, and that can shift this much in three years, the overnight effect is a feature of today's market structure, not a law
+of nature. The New York Fed economists who named the overnight drift asked in July 2026 whether it is
+<a href="https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/">disappearing</a>. I take that seriously,
+and later chapters keep checking whether the effect is still there in the most recent years.</p>
+<h2 id="sec-7">What I take from all this</h2>
+<p>In the raw prices, the Nasdaq-100 chip stocks made almost all of their gains overnight, all 17 of them. The nights do not move more;
+they come out ahead slightly more often, while the days' bigger swings cancel. As best I can tell, that tilt comes from the two edges
+of the day, big funds in the closing auction and small investors at the open.</p>
+<p>The limits: nothing here pays a cent in costs, and the edge is only about ten dollars per $10,000 a night. The stock list is today's,
+picked with hindsight, and taxes are ignored (<a class="chref" href="c4.html">Chapter IV</a> covers what a backtest cannot see). Ten years is long for a
+backtest but short for markets, and it includes one of the greatest runs any sector has ever had. And the people who study this for a
+living are asking whether the drift is fading.</p>
+<p>What would change my mind: the night effect vanishing from the chips in recent years, or the costs of buying every close and selling
+every open swallowing it whole. <a class="chref" href="c4.html">Chapter IV</a> and <a class="chref" href="c6.html">Chapter VIa</a> test both, and the answers are more mixed
+than these clean bars suggest. But the split is real in the raw prices, the same in all 17 stocks, and large. Everything later starts
+from here.</p>
+<div class="bridge"><hr class="bridge-rule"><h2 class="bridge-title" id="sec-8">What this leaves open</h2><p>So the money is made at night, and the obvious next thought is greedy: how do I get more of each night? About ten dollars per $10,000
+by 9:30 is not very exciting when you are watching it happen. (Trust me, I watched.) The tool Wall Street sells to everyone who has that
+thought is the option, a contract that moves several times as much as the stock. So in <a class="chref" href="c2.html">Chapter II</a> I do the greedy
+thing properly: I buy a call every night at the close, sell it the next morning, for ten years, and see whether the night's small tilt
+can be turned into a fortune, or whether there is a catch, and what it costs.</p></div>
+<div class="news"><h2 class="news-title" id="sec-9">In the news</h2><ul class="news-list">
+<li class="newsitem"><a href="https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf">The Overnight Drift (Staff Report 917)</a><span class="news-src">Federal Reserve Bank of New York</span><span class="news-url">https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf</span></li>
+<li class="newsitem"><a href="https://libertystreeteconomics.newyorkfed.org/2021/05/the-overnight-drift-in-us-equity-returns">The Overnight Drift in U.S. Equity Returns</a><span class="news-src">Liberty Street Economics, May 2021</span><span class="news-url">https://libertystreeteconomics.newyorkfed.org/2021/05/the-overnight-drift-in-us-equity-returns</span></li>
+<li class="newsitem"><a href="https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/">The Disappearing Overnight Drift</a><span class="news-src">Liberty Street Economics, July 2026</span><span class="news-url">https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/</span></li>
+<li class="newsitem"><a href="https://robinhood.com/us/en/newsroom/the-robinhood-24-hour-market-is-here">The Robinhood 24 Hour Market is here</a><span class="news-src">Robinhood Newsroom, 10 May 2023</span><span class="news-url">https://robinhood.com/us/en/newsroom/the-robinhood-24-hour-market-is-here</span></li>
+<li class="newsitem"><a href="https://robinhood.com/us/en/newsroom/robinhood-24-hour-market-reaches-10b-in-total-volume-traded-overnight/">Robinhood 24 Hour Market reaches $10B in total volume traded overnight</a><span class="news-src">Robinhood Newsroom, 6 March 2024</span><span class="news-url">https://robinhood.com/us/en/newsroom/robinhood-24-hour-market-reaches-10b-in-total-volume-traded-overnight/</span></li>
+<li class="newsitem"><a href="https://www.cboe.com/insights/posts/the-impact-closing-auctions-have-on-volumes/">The Impact Closing Auctions Have on Volumes</a><span class="news-src">Cboe Insights</span><span class="news-url">https://www.cboe.com/insights/posts/the-impact-closing-auctions-have-on-volumes/</span></li>
+</ul><p class="news-note">Articles found by web search in November 2026 and linked as published.</p></div>
+<p><span class="note"> Articles found by web search on 28 November 2026 and linked as published.</span></p>
+<div class="wordsbox"><h2 class="words-title" id="sec-10">Words I use in this chapter</h2><dl class="words-list">
+<dt>Closing auction</dt><dd>the single big trade that sets each stock's official 4 pm price</dd>
+<dt>Opening auction</dt><dd>the morning twin of the closing auction: the orders that piled up overnight are matched at one price, the
+official open</dd>
+<dt>Retail</dt><dd>individual investors trading their own money</dd>
+<dt>Wholesaler</dt><dd>a large trading firm (such as Citadel or Virtu) that fills the orders small investors send through apps</dd>
+<dt>Price impact</dt><dd>how far your own buying or selling pushes the price; lower means cheaper to trade</dd>
+<dt>FINRA</dt><dd>the US regulator that publishes weekly trading volumes by broker</dd>
+<dt>Log scale</dt><dd>each equal step on the axis multiplies the value by the same amount (here about double)</dd>
+</dl></div>
+<h2 class="howi-title" id="sec-11">How I worked this out</h2><p class="howi">Daily prices from Yahoo Finance (official open and close, dividends counted on the night they are paid), 25 Nov 2016 to 25
+Nov 2026, the 17 Nasdaq-100 chip stocks with ten years of history, equal amounts. Minute-by-minute prices (<a class="figref" href="#fig-1-F06">Figure 6</a>): Alpaca
+one-minute bars, SIP feed, split-adjusted; the 9:30 bar matches the official opening price (median gap zero). Minute-by-minute volume:
+Yahoo one-minute bars (the official closing-auction print is not in them, so the last minute is labelled ‘auction + after-hours'). Who
+trades: FINRA weekly OTC volume by firm, from November 2023. No trading costs in this chapter.</p>
+<nav class="chap-nav"><div class="chap-nav-in"><a class="prev" href="intro.html">&larr; Previous: Introduction</a><a class="next" href="c2.html">Next: Renting the Night &rarr;</a></div><p class="chap-contents"><a href="index.html">Contents</a></p></nav>
+</article>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

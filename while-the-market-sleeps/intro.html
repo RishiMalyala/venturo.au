@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="source" content="intro"><title>Introduction · While the Market Sleeps · Venturo</title>
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="Most of the stock market&#x27;s gains happen while it is closed. This year I set out to find what that means for an ordinary person with ordinary money. My…">
+<link rel="canonical" href="https://venturo.au/while-the-market-sleeps/intro.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Introduction · While the Market Sleeps · Venturo">
+<meta property="og:description" content="Most of the stock market&#x27;s gains happen while it is closed. This year I set out to find what that means for an ordinary person with ordinary money. My…">
+<meta property="og:url" content="https://venturo.au/while-the-market-sleeps/intro.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<div class="book-topbar"><a href="../index.html">&larr; Venturo</a></div>
+<header class="book-masthead"><p class="book-title"><a href="index.html">While the Market Sleeps</a></p><p class="book-sub">Ten Years of Nights, Five Months of Looking &middot; Rishi &middot; November 2026</p><nav class="book-menu"><a href="preface.html">Preface</a><a class="current" href="intro.html">Introduction</a><a href="c1.html">Night and Day</a><a href="c2.html">Renting the Night</a><a href="c3.html">Collecting the Rent</a><a href="c4.html">Just the Shares</a><a href="c5.html">Gearing Up</a><a href="c6.html">The Swing Year</a><a href="c6-1.html">Oil in a Crisis Year</a><a href="c6-2.html">The Crash</a><a href="c7.html">The Next-Gen Market Bet</a><a href="c7-1.html">The Night Shift</a><a href="end.html">VIII. Parting Thoughts</a><a href="While_the_Market_Sleeps.pdf">Full book as PDF</a></nav></header>
+<main>
+<article class="chapter">
+<h1 class="chap-title">Introduction</h1>
+<nav class="chapter-toc"><p class="chapter-toc-head">In this chapter:</p><ul class="chapter-toc-list"><li><a href="#sec-1">Introduction</a></li><li><a href="#sec-2">What $10,000 became over ten years</a></li><li><a href="#sec-3">Why the night might pay</a></li><li><a href="#sec-4">How to read this thesis</a></li><li><a href="#sec-5">Contents</a><ul><li><a href="#sec-6">Chapter I: Night and Day</a></li><li><a href="#sec-7">Chapter II: Renting the Night</a></li><li><a href="#sec-8">Chapter III: Collecting the Rent</a></li><li><a href="#sec-9">Chapter IV: Just the Shares</a></li><li><a href="#sec-10">Chapter V: Gearing Up</a></li><li><a href="#sec-11">Chapter VIa: The Swing Year</a></li><li><a href="#sec-12">Chapter VIb: Oil in a Crisis Year</a></li><li><a href="#sec-13">Chapter VIc: The Crash</a></li><li><a href="#sec-14">Chapter VIIa: The Next-Gen Market Bet</a></li><li><a href="#sec-15">Chapter VIIb: The Night Shift</a></li><li><a href="#sec-16">Chapter VIII: Parting Thoughts</a></li></ul></li><li><a href="#sec-17">A note before we start</a></li><li><a href="#sec-18">What this leaves open</a></li><li><a href="#sec-19">In the news</a></li><li><a href="#sec-20">Words I use in this chapter</a></li><li><a href="#sec-21">How I worked this out</a></li></ul></nav>
+<div class="abstract"><p>Most of the stock market's gains happen while it is closed. This year I set out to find what that means for an ordinary person with
+ordinary money. My short answer: the pattern is real, it is fragile, and where you point it matters more than anything else. Over ten
+years, owning chip stocks only from the 4 pm close to the next morning's 9:30 open turned $10,000 into $105,600, against $37,900 for
+just holding the S&amp;P 500. Gearing the trade a little made more. The obvious ways to supercharge it, with options, ended with $45 and
+$0.11. This introduction lays out the question, shows the scoreboard and explains how the chapters fit together.</p></div>
+<blockquote class="epigraph"><p>“‘Night Effect' ETFs to Shut Down With Overnight Stock Returns Elusive”</p><cite><a href="https://www.bloomberg.com/news/articles/2023-07-19/-night-effect-funds-to-shut-down-with-overnight-returns-elusive">Bloomberg, 19 July 2023</a></cite></blockquote>
+<figure class="fig fig-tall photo"><img src="img/photo-nysenight.jpg" alt="" loading="lazy"><figcaption>The New York Stock Exchange after the closing bell. Photo: Martin Furtschegger,
+<a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a>, via
+<a href="https://commons.wikimedia.org/wiki/File:Das_beleuchtete_Sternenbanner_am_New_York_Stock_Exchange_-_panoramio.jpg">Wikimedia Commons</a>.</figcaption></figure>
+<h2 id="sec-1">Introduction</h2>
+<p>Here is the strangest fact I know about the stock market. Split every trading day in two: the night, from the 4 pm close to the next
+morning's 9:30 open, and the day, from the open to the close. Nearly all of the long-run gain shows up in the night.</p>
+<p>That runs against the picture in everyone's head. We imagine the market as the day: the opening bell, flashing screens, the business
+channels counting every tick. Prices really do jump around far more during the day. But over a long stretch of years those busy hours
+turn out to be mostly noise that cancels itself out. The quiet hours, when the floor is empty, are where the gains pile up.</p>
+<p>This is not my discovery. Economists at the New York Fed wrote it up as
+<a href="https://libertystreeteconomics.newyorkfed.org/2021/05/the-overnight-drift-in-us-equity-returns">the overnight drift</a>, and in
+July 2026 they asked whether it is
+<a href="https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/">disappearing</a>. A pattern that people
+with far more data than me are already watching fade is not something to fall in love with.</p>
+<p>Wall Street even built funds around it. In June 2022 a company called NightShares
+<a href="https://www.businesswire.com/news/home/20220628005078/en/NightShares-Launches-the-Only-Family-of-ETFs-Focused-on-the-Night-Effect">launched
+ETFs that own the market only at night</a>. An ETF is a fund you buy and sell like a share; these ones bought at the close and sold at the
+open, every day. A year later
+<a href="https://www.bloomberg.com/news/articles/2023-07-19/-night-effect-funds-to-shut-down-with-overnight-returns-elusive">they were
+shut down</a>, having lost money while the S&amp;P 500 rallied. That headline sits at the top of this introduction on purpose: professionals
+tried to sell this idea to the public and it did not work for them.</p>
+<p>So which is it, a free lunch hiding in plain sight or a mirage that dies the moment you trade it? I took ten years of real prices, real
+costs and real crashes and tested every version of the idea I could think of.</p>
+<p class="claim">The short answer: it is real, it is fragile, and where you point it matters more than anything else.</p>
+<p><em>Real</em>: it is not a trick of one stock, one year or one spreadsheet. Every chip stock in the Nasdaq-100 earned more at night than
+in the day. The S&amp;P 500 shows the same thing, only quieter.</p>
+<p><em>Fragile</em>: add the cost of trading, the price of an option or a few minutes of delay, and the answer can swing from a fortune to
+almost nothing. Some of my most impressive numbers turned out, once priced honestly, to be ruinous. I left them in, because the
+failures teach more than the successes.</p>
+<p><em>Where you point it</em>: the same rule on different stocks gives wildly different results. On chip companies over the last ten years
+it did something remarkable. On the whole S&amp;P 500 it did worse than simply holding. On oil companies in a war year it lagged. On the
+biggest companies in America during the COVID crash it offered no shelter at all. The night is not magic; you have to know whose gains
+land there.</p>
+<p>Why chips? It is a flavour I borrowed from the past year. The AI boom runs on chips, so if the nights were going to tell me where the
+money is flowing right now, the chips were the obvious place to start. Later chapters point the same rule at other corners of the
+market to see whether it travels.</p>
+<h2 id="sec-2">What $10,000 became over ten years</h2>
+<p>Here is the scoreboard. Every line starts with the same $10,000 in November 2016 and runs to November 2026, everything reinvested.
+The yardstick every other number has to beat is the simplest choice there is: buy the S&amp;P 500 and hold it.</p>
+<div class="table-wrap"><table><thead><tr><th>Strategy</th><th>$10,000 became</th></tr></thead><tbody><tr><td>Chapter V: the same, geared 1.3x with borrowed money</td><td>$171,400</td></tr><tr><td>Chapter V: 1.3x, cashing out 25% of each year's gain (total)</td><td>$116,900</td></tr><tr><td>Chapter IV: chip stocks, buy at the close, sell at the open</td><td>$105,600</td></tr><tr><td>Yardstick: just holding the S&amp;P 500</td><td>$37,900</td></tr><tr><td>Chapter II: buying call options overnight</td><td>$45</td></tr><tr><td>Chapter III: selling put options overnight, at real option costs</td><td>$0.11</td></tr></tbody></table></div>
+<p class="table-cap">What $10,000 became, November 2016 to November 2026, everything reinvested. Chapters VIa, VIb, VIc and VIIb test
+shorter periods and are not on this board.</p>
+<p>This table is the whole thesis in six lines.</p>
+<p>Start with the yardstick. Holding the S&amp;P 500 for ten years turned $10,000 into $37,900. That is a very good result, and it needed
+no skill and no nerve beyond not selling in a panic. Anything in this dissertation that cannot beat it is not worth the trouble.</p>
+<p>One line up is the plain idea, <a class="chref" href="c4.html">Chapter IV</a>: buy the chips at the close, sell at the open, put everything back in, repeat.
+$10,000 became $105,600, close to three times the yardstick, ahead in 8 of 10 years. A good part of that chapter is me trying to knock
+the line down. It survives with two caveats: costs and fees decide whether you can keep it, and simply holding the same chips made even
+more.</p>
+<p>The two lines above come from <a class="chref" href="c5.html">Chapter V</a>, which borrows 30 cents for every dollar, re-set every night: $171,400.
+Banking a quarter of each year's gain made $116,900 in total, a smaller pile but with the worst fall no deeper than without gearing.
+The price of the bigger number is a deeper fall when things go wrong.</p>
+<p>The bottom two lines are the ones to remember. If the night pays, the thinking goes, an option on the night should pay several times as
+much. Buying call options every night turned $10,000 into $45. Not forty-five thousand: forty-five dollars. Selling put options, the
+mirror-image trade where you collect the money instead of paying it, looked on paper like the best result in the thesis, until I priced
+what options really cost to trade. Then it ends with $0.11.</p>
+<p>The same pattern over the same ten years produced results from $171,400 to eleven cents. Nothing about the market changed between
+those rows; only the tool, the cost and the way the trade was built. That is what I mean by fragile.</p>
+<h2 id="sec-3">Why the night might pay</h2>
+<p>If everyone can see this in the data, why does it not get traded away? Nobody has a complete answer, including the economists who study
+it, and I will not pretend to have one. My own data, in <a class="chref" href="c1.html">Chapter I</a>, pointed at the two edges of the day: big funds crowd
+into the close, small investors pile in at the open. If the buyers at the open are, on average, willing to pay a little more than the
+sellers at the close, a little of the gain is handed across the night, every night, to whoever was holding.</p>
+<p>That is a story, not a proof. But it tells you what would make the pattern go away: small investors no longer piling in at the open, or
+more people owning stocks only overnight. That is what the New York Fed's newer question is getting at, and it is a reason to be humble
+about the NightShares funds: they were collecting a payment that depends on other people's habits, and habits change.</p>
+<p>The other half is about the day. Trading-hours prices swing a lot in both directions, and over a decade those swings tended to cancel
+out. The night moved less but kept a little of what it made, again and again. Small, steady gains compounded over thousands of nights
+are the whole engine of this dissertation.</p>
+<h2 id="sec-4">How to read this thesis</h2>
+<p>Every chapter takes $10,000, asks one question and compares the answer with buying the S&amp;P 500 and holding it. $10,000 is large
+enough to care about and small enough to imagine, so when a trade costs a little per night you can picture it leaving your own account.
+The S&amp;P 500 is the yardstick because it is what most sensible people actually do: if a clever idea cannot beat the boring thing you
+could do with one order and some patience, it is not clever.</p>
+<p>Almost nobody wants to buy and sell their whole portfolio every day, which is why most people just hold, and for most people that is
+right. But the daily trade need not be done by hand. A recurring algorithmic trade, a small program that places the same orders at the
+close and the open, is now as easy for a retail investor with $10,000 as for an institution, and once running it asks about as much
+effort as holding. Algorithmic trading is just automation: only as good as the rule you give it and the costs you pay to run it.</p>
+<p>Every chapter has at least ten graphs, each with what you are looking at and what it tells us; the graphs are the evidence. Where a big
+night or a crash shows up, I link the news story behind it, so you can read what the world was worried about that day.</p>
+<p>Risk is described in plain events, not statistics: the worst night, the worst fall and how long it lasted, the losing years, what it
+costs to trade, and the point at which a broker would force you out. Those decide whether someone can stick with a strategy long enough
+for it to pay.</p>
+<p>Read it in order. Each chapter starts where the last one ended.</p>
+<h2 id="sec-5">Contents</h2>
+<p>The short version of each answer, because the interesting part is why it comes out that way.</p>
+<h3 id="sec-6">Chapter I: Night and Day</h3>
+<p><a class="chref" href="c1.html">Chapter I</a> does no trading. It cuts every day in half and asks where the gains came from. $10,000 in chip stocks owned
+only overnight became $119,700; owned only during trading hours, $12,600. Everything else follows from that fact.</p>
+<h3 id="sec-7">Chapter II: Renting the Night</h3>
+<p>In <a class="chref" href="c2.html">Chapter II</a> I buy calls every night and sell them at 9:35: the $45 on the scoreboard. Holding an option is like
+renting the stock's upside, and the rent was more than three times the average night's gain. You can be right about the direction and
+still go broke paying rent.</p>
+<h3 id="sec-8">Chapter III: Collecting the Rent</h3>
+<p>Then be the landlord. <a class="chref" href="c3.html">Chapter III</a> sells puts every night. On paper that made $290,400; at real option trading costs,
+$0.11. The gap between the price you buy at and the price you sell at decides everything, and for a small investor it is wide.</p>
+<h3 id="sec-9">Chapter IV: Just the Shares</h3>
+<p><a class="chref" href="c4.html">Chapter IV</a> trades the chips themselves, close to open: $105,600 against $37,900, ahead in 8 of 10 years. Costs and
+fees decide whether you keep it, and selling a few minutes later changes the answer by luck, not by design.</p>
+<h3 id="sec-10">Chapter V: Gearing Up</h3>
+<p><a class="chref" href="c5.html">Chapter V</a> gears the trade: $171,400 at 1.3x, $737,900 at 2.5x. The price is the fall (up to − 75%) and the
+way borrowing makes a bad night hurt more than a good night helps. Banking a quarter of each year's gain keeps the worst fall where it was.</p>
+<h3 id="sec-11">Chapter VIa: The Swing Year</h3>
+<p>Averages hide the violence inside them. <a class="chref" href="c6.html">Chapter VIa</a> looks at 2026 alone, when the AI trade turned violent. The chip
+nights made +56%, the days lost 15%, and close to open beat holding the chips and crushed the S&amp;P 500. Then one month took 2.5x down 43%.</p>
+<h3 id="sec-12">Chapter VIb: Oil in a Crisis Year</h3>
+<p><a class="chref" href="c6-1.html">Chapter VIb</a> turns to a sector where the gains did not wait for the night. Shipping through the Strait of Hormuz nearly
+stopped and oil had its biggest monthly jump on record. The trade beat the S&amp;P 500 almost four to one, but holding energy beat the
+trade: in a re-pricing, the money flows in trading hours too.</p>
+<h3 id="sec-13">Chapter VIc: The Crash</h3>
+<p><a class="chref" href="c6-2.html">Chapter VIc</a> is the test every strategy has to face. From the February 2020 high to the March low, the 15 biggest US
+companies fell 30%, nearly all of it overnight, and a night-only rule took the whole fall. It removes my fear from the decision, not the
+market's fear from prices.</p>
+<h3 id="sec-14">Chapter VIIa: The Next-Gen Market Bet</h3>
+<p>The question becomes which companies should carry the trade. In <a class="chref" href="c7.html">Chapter VIIa</a> I make my own bet on the biggest industrial
+build-out of my lifetime: power, cooling, cables, concrete, circuit boards, water, chips and software. One hundred companies, ten from
+each layer, 1% each. The index funds hold the giants; I hold the whole machine.</p>
+<h3 id="sec-15">Chapter VIIb: The Night Shift</h3>
+<p><a class="chref" href="c7-1.html">Chapter VIIb</a> runs my rule on my portfolio, June 2024 to November 2026: $10,000 became $21,591, and $25,623 at 1.3x,
+against $13,964 for the S&amp;P 500. It beat every major fund, and the list picked without hindsight beat them too.</p>
+<h3 id="sec-16">Chapter VIII: Parting Thoughts</h3>
+<p><a class="chref" href="end.html">Chapter VIII</a> pulls the threads together: what I believe, what I am not sure of, and what would change my mind.</p>
+<h2 id="sec-17">A note before we start</h2>
+<p>Everything here is past results, not a forecast and not advice. The numbers are only as good as their assumptions, and every chapter
+says what those are; where one assumption decides the answer, I show what happens when it is wrong. Taxes are not included, and for a
+daily trade they would matter a great deal. Nobody should move a single dollar because of a backtest in a dissertation.</p>
+<p>The work is not frozen. Several times this year a better dataset changed my answers, and I rewrote the chapters rather than keep the
+nicer version. Ten years of one-minute prices, 100 million of them, now let <a class="chref" href="c2.html">Chapters II</a> and <a class="chref" href="c3.html">III</a> sell
+at the real 9:35 am price instead of the official open. It moved the numbers by a few points a year and changed none of the verdicts.</p>
+<p>One check is still running: real option quotes, recorded five times a day for 20 trading days, for <a class="chref" href="c3.html">Chapter III</a>. Option
+prices here come from a model, because no free source has ten years of them, and what options really cost to trade is the biggest open
+question in the thesis. When those quotes are in, I will update that chapter, whichever way they point.</p>
+<p>The place to start is the most basic question of all: is the night really where the money is made?</p>
+<div class="bridge"><hr class="bridge-rule"><h2 class="bridge-title" id="sec-18">What this leaves open</h2><p>A scoreboard is not an explanation. Before I trust any of those numbers, I need to see the pattern in my own data, with no trading, no
+costs and no clever tools in the way. Is the overnight gain really there in the stocks I care about, is it true of every stock or just a
+lucky few, and who is on the other side of it? <a class="chref" href="c1.html">Chapter I</a> splits every day in two and finds out.</p></div>
+<div class="news"><h2 class="news-title" id="sec-19">In the news</h2><ul class="news-list">
+<li class="newsitem"><a href="https://libertystreeteconomics.newyorkfed.org/2021/05/the-overnight-drift-in-us-equity-returns">The Overnight Drift in U.S. Equity Returns</a><span class="news-src">Liberty Street Economics (New York Fed), May 2021</span><span class="news-url">https://libertystreeteconomics.newyorkfed.org/2021/05/the-overnight-drift-in-us-equity-returns</span></li>
+<li class="newsitem"><a href="https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/">The Disappearing Overnight Drift</a><span class="news-src">Liberty Street Economics (New York Fed), July 2026</span><span class="news-url">https://libertystreeteconomics.newyorkfed.org/2026/07/the-disappearing-overnight-drift/</span></li>
+<li class="newsitem"><a href="https://www.businesswire.com/news/home/20220628005078/en/NightShares-Launches-the-Only-Family-of-ETFs-Focused-on-the-Night-Effect">NightShares Launches the Only Family of ETFs Focused on the Night Effect</a><span class="news-src">Business Wire, 28 June 2022</span><span class="news-url">https://www.businesswire.com/news/home/20220628005078/en/NightShares-Launches-the-Only-Family-of-ETFs-Focused-on-the-Night-Effect</span></li>
+<li class="newsitem"><a href="https://www.bloomberg.com/news/articles/2023-07-19/-night-effect-funds-to-shut-down-with-overnight-returns-elusive">‘Night Effect' ETFs to Shut Down With Overnight Stock Returns Elusive</a><span class="news-src">Bloomberg, 19 July 2023</span><span class="news-url">https://www.bloomberg.com/news/articles/2023-07-19/-night-effect-funds-to-shut-down-with-overnight-returns-elusive</span></li>
+</ul><p class="news-note">Articles found by web search in November 2026 and linked as published.</p></div>
+<div class="wordsbox"><h2 class="words-title" id="sec-20">Words I use in this chapter</h2><dl class="words-list">
+<dt>The close</dt><dd>the official 4 pm price at which the regular trading day ends in New York.</dd>
+<dt>The open</dt><dd>the official 9:30 am price at which the next regular trading day begins.</dd>
+<dt>The night</dt><dd>every hour the regular market is shut, from one close to the next open, weekends included.</dd>
+<dt>The day</dt><dd>the hours of normal trading, from the open to the close.</dd>
+<dt>S&amp;P 500</dt><dd>an index of about five hundred of the largest US companies; holding a fund that tracks it is this dissertation's yardstick.</dd>
+<dt>ETF</dt><dd>a fund that trades on the exchange like a single share.</dd>
+<dt>Call option</dt><dd>a ticket that pays off if a stock rises, and loses value every hour it is held.</dd>
+<dt>Put option</dt><dd>a ticket that pays off if a stock falls; selling one is like selling insurance.</dd>
+<dt>Gearing (leverage)</dt><dd>borrowing to own more than your own money buys; 1.3x means 30 cents borrowed for every dollar.</dd>
+<dt>Backtest</dt><dd>running a rule on past prices to see what it would have done. It shows the past, not the future.</dd>
+</dl></div>
+<h2 class="howi-title" id="sec-21">How I worked this out</h2><p class="howi">Articles found by web search on 28 November 2026 and linked as published. The scoreboard covers November 2016 to November
+2026, with everything reinvested; Chapters VIa, VIb, VIc and VIIb test shorter periods and are not on it. Each chapter explains its own
+data, costs and assumptions in its own “How I worked this out” note.</p>
+<nav class="chap-nav"><div class="chap-nav-in"><a class="prev" href="preface.html">&larr; Previous: Preface</a><a class="next" href="c1.html">Next: Night and Day &rarr;</a></div><p class="chap-contents"><a href="index.html">Contents</a></p></nav>
+</article>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

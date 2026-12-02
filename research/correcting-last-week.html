@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correcting last week instead of guessing the level · Research notes · Venturo</title>
+<meta name="post-month" content="2026-10">
+<meta name="sources" content="GPI_DSSM_Adv_Weather/results_v3/compare/table_summary.md;GPI_DSSM_Adv_Weather/results_v4/compare/table_summary.md;GPI_DSSM_Adv_Weather/results_v6/compare/table_summary.md;GPI_DSSM_Adv_Weather/PAPER_NOTES.md">
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="Two rounds of honest failure (weather weights that limited damage but never beat no-weather, and a sequence-length answer that said the history was fine)…">
+<link rel="canonical" href="https://venturo.au/research/correcting-last-week.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Correcting last week instead of guessing the level · Research notes · Venturo">
+<meta property="og:description" content="Two rounds of honest failure (weather weights that limited damage but never beat no-weather, and a sequence-length answer that said the history was fine)…">
+<meta property="og:url" content="https://venturo.au/research/correcting-last-week.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../index.html">Home</a>
+<a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../upcoming.html">Upcoming</a>
+<a class="current" href="index.html">Research</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<p class="note-date">October 2026 · Research note</p>
+<h1>Correcting last week instead of guessing the level</h1>
+
+<p>Two rounds of honest failure (weather weights that limited damage but never beat no-weather, and a sequence-length answer that said the history was fine) ended with a diagnosis rather than a new network. Four things were wrong, and they are worth saying plainly because each one was my design, not the data's fault. The models were predicting the absolute load of a series that had been falling for years, which baked in a megawatt-scale bias. They saw only the weather that had already happened, while the information that matters for next Thursday is next Thursday's forecast weather. The weather weights were measured on week-on-week changes while the model predicted levels, so prior and model were not even answering the same question. And a single output layer stretched across every step of the horizon gave each hour no private connection to its own weather. The proof that this was the crux came from deliberately dumb models: boosted trees on last week plus the forecast week's observed weather hit 1.325 megawatts, where the deep models sat above 1.45.</p>
+
+<h2>Feed it the forecast, predict the correction</h2>
+
+<p>The rebuild changed two things at once. First, the model receives the forecast weather for the week being predicted: a numerical weather prediction exists a week out, and pretending otherwise was throwing away the only forward-looking information there is. Second, the target stopped being the load and became the correction to last week: forecast = last week plus a learned change, plus a weather-response term per step where the CISP weights now multiply a response computed on the forecast week's weather. The first version, which I call GPI-DSSM-WR: with no weather at all it errs at 1.685, and with thirteen-plus weather variables weighted by CISP and given observed weather it reaches 1.348, finally beating weekly persistence's 1.456, and closing much of the gap to the trees' 1.325. Where it matters most: summer working-day afternoons, persistence errs 3.811; the weather-fed model brings that to 2.819 with forecast weather and 1.556 with observed. On hot steps, 3.366 down to 2.664.</p>
+
+<p>But feeding a model perfect weather in training and noisy forecasts in deployment is a trap: it learns to trust the input completely. The correction form, GPI-DSSM-NC, fixes the trust problem structurally by construction: the correction is exactly zero when the weather repeats, so the forecast falls back to last week whenever the weather does. At thirteen variables it reaches 1.284 with observed weather, with summer afternoons at 1.486, and 1.470 with forecast weather: better than persistence at the front of the week, tying it around day three, losing to it at the far end; trained on perfect weather, it still believed the forecasts too much. One variant with dynamic weights simply blew up under noisy input, at 1.997.</p>
+
+<figure class="fig">
+<p class="fig-finding">Trained on perfect weather, a model loses to persistence by the far end of the week; trained on believable forecasts, it holds on.</p>
+<img src="img/awp_error_by_lead_day.png" alt="Error by lead day for perfect-trained and deployed-trained models against persistence" loading="lazy">
+<figcaption>What to look at: error plotted against how many days ahead the forecast reaches, for the models trained on flawless weather, the one trained on simulated forecast errors, and the weekly persistence line. The perfect-trained curve starts ahead and crosses persistence late in the week; the deployed-trained curve stays under it across all seven days. What it tells us: trust is trained, not assumed. A model fed a flawless sky in the lab learns to believe it, and breaks when the real forecast wobbles; training on believable weather moves that failure off the far days.</figcaption>
+</figure>
+
+<p>The last step, GPI-DSSM-NC-FA, is the one that should have been first: train the way it will be deployed. Every training batch sees freshly simulated forecast errors (the kind of mistake a weather service makes at that lead time, stronger by day seven), lead time itself becomes an input, and the CISP weights for the correction are re-estimated on forecast-like weather. The number that matters is now 1.362 megawatts with forecast weather, stable at plus-or-minus 0.024 across seeds, with observed weather at 1.234, summer afternoons at 2.196, hot steps at 2.414, ahead of persistence at all seven lead days. That is the version that became the paper's proposed model.</p>
+
+<figure class="fig">
+<p class="fig-finding">Every design step on one axis: the correction form and forecast-aware training do the moving.</p>
+<img src="img/Fig03_development_path.png" alt="Test MAE at each design step against weekly persistence" loading="lazy">
+<figcaption>What to look at: test error at each step of the design, from no weather through observed weather to forecast weather, against the flat weekly persistence line. The path ends below persistence for the first time, and the drops that matter come from changing the question the model answers, not from growing the network. What it tells us: progress here was structural. Feeding the forecast, predicting the change, training the way the model will be used: each of those moves the line, and anything else left it sitting above persistence.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">Pull the pieces apart and the output shape, not the weighting, is what carries the model.</p>
+<img src="img/awp_ablation_head.png" alt="Ablation comparing weighting philosophies and output head designs" loading="lazy">
+<figcaption>What to look at: bars grouping each weighting philosophy against each output head, the additive one where every variable answers alone versus the joint one where they answer through a shared network. The head changes the error far more than the choice of weights does; within the joint head, the weighted version leads. What it tells us: ablations are where design stories go to die politely. Weather matters through interactions that a prior alone cannot create, and the honest figure says so before the prose gets the chance not to.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The gains are not everywhere: they are on afternoons and on big weather changes.</p>
+<img src="img/Fig05_where_weather_adds_value.png" alt="Where weather-fed correction beats persistence: by hour and by temperature change" loading="lazy">
+<figcaption>What to look at: the left panel shows summer working-day error by hour of day, the right shows error by week-on-week temperature change. The weather-fed model's advantage is not spread evenly; it concentrates in the afternoon and on the days where the weather genuinely moved, exactly where copying last week collapses. What it tells us: the model is not weather-sensitive by vanity. It earns its keep precisely in the hours and the changes where last week is the wrong answer, which is what a weather pathway is supposed to buy.</figcaption>
+</figure>
+
+<p>The caveats are in the paper's own words and I am not going to launder them. The test set is short (about 77 days of origins), and the Diebold-Mariano test against persistence is not significant at that length; the claim is smaller error on this test, not a proven edge over every week that follows. The test period contains almost no summer (one February), so the headline hides the fact that its best results live in the season it has least evidence for. Joint heads pick their best weights at the first epoch, which makes me suspect the later epochs mostly drift. And no run ablates the encoder itself: I have shown the weather pathway matters, not that the Transformer does. Honest version of the note: I finally made weather help, by asking the model the right question: what changes from last week, given the weather that is coming, and the remaining fragilities are the measuring stick's, mostly, which is why the next project rebuilt the stick.</p>
+
+<nav class="note-nav">
+<a href="cisp-weather-weighting.html">← Older note</a>
+<a href="why-last-week-is-hard.html">Newer note →</a>
+<a href="index.html">All research notes</a>
+</nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

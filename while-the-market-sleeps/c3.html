@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="source" content="c3"><title>Collecting the Rent · While the Market Sleeps · Venturo</title>
+<link rel="stylesheet" href="../css/style.css">
+<meta name="description" content="If buying the night with options means paying rent, the obvious move is to collect it. So I became the landlord. I sold a one-week put on each of the 15…">
+<link rel="canonical" href="https://venturo.au/while-the-market-sleeps/c3.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Collecting the Rent · While the Market Sleeps · Venturo">
+<meta property="og:description" content="If buying the night with options means paying rent, the obvious move is to collect it. So I became the landlord. I sold a one-week put on each of the 15…">
+<meta property="og:url" content="https://venturo.au/while-the-market-sleeps/c3.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+</head>
+<body>
+<div class="book-topbar"><a href="../index.html">&larr; Venturo</a></div>
+<header class="book-masthead"><p class="book-title"><a href="index.html">While the Market Sleeps</a></p><p class="book-sub">Ten Years of Nights, Five Months of Looking &middot; Rishi &middot; November 2026</p><nav class="book-menu"><a href="preface.html">Preface</a><a href="intro.html">Introduction</a><a href="c1.html">Night and Day</a><a href="c2.html">Renting the Night</a><a class="current" href="c3.html">Collecting the Rent</a><a href="c4.html">Just the Shares</a><a href="c5.html">Gearing Up</a><a href="c6.html">The Swing Year</a><a href="c6-1.html">Oil in a Crisis Year</a><a href="c6-2.html">The Crash</a><a href="c7.html">The Next-Gen Market Bet</a><a href="c7-1.html">The Night Shift</a><a href="end.html">VIII. Parting Thoughts</a><a href="While_the_Market_Sleeps.pdf">Full book as PDF</a></nav></header>
+<main>
+<article class="chapter">
+<p class="chap-kicker">Chapter III</p><h1 class="chap-title">Collecting the Rent</h1>
+<nav class="chapter-toc"><p class="chapter-toc-head">In this chapter:</p><ul class="chapter-toc-list"><li><a href="#sec-1">Becoming the landlord</a></li><li><a href="#sec-2">Why it wins on paper</a></li><li><a href="#sec-3">The catch</a><ul><li><a href="#sec-4">Measuring it for real</a></li></ul></li><li><a href="#sec-5">What the minute data changed</a></li><li><a href="#sec-6">Staying out of a margin call</a></li><li><a href="#sec-7">Where this leaves me</a></li><li><a href="#sec-8">What this leaves open</a></li><li><a href="#sec-9">In the news</a></li><li><a href="#sec-10">Words I use in this chapter</a></li><li><a href="#sec-11">How I worked this out</a></li></ul></nav>
+<div class="abstract"><p>If buying the night with options means paying rent, the obvious move is to collect it. So I became the landlord. I sold a one-week
+put on each of the 15 biggest Nasdaq tech stocks every evening at 4 pm and bought it back at 9:35 the next morning, for ten years. On
+paper, $10,000 turned into $290,400, the best result in this thesis, ahead of holding the same stocks and of every option strategy
+the funds use. But that number assumes it costs 3% of the option's price to get in and out each night. The typical real gap is about
+17%, and at 17% the trade ends with $0.11. It stops making money at 6.3%, and it came within three cents in the dollar of a margin
+call. This chapter is about why selling insurance overnight looks so good, why it is so fragile, and why the toll at the door, not the
+idea, decides the outcome.</p></div>
+<blockquote class="epigraph"><p>“Options Trading Costs Are Lower than You Think”</p><cite><a href="https://ideas.repec.org/a/oup/rfinst/v33y2020i11p4973-5014..html">Muravyev and Pearson, The Review of Financial Studies, 2020</a></cite></blockquote>
+<figure class="fig fig-wide photo"><img src="img/photo-nysefacade.jpg" alt="" loading="lazy"><figcaption>The New York Stock Exchange. Every option in this chapter is on a stock that trades here or on the Nasdaq;
+the option itself trades on the options exchanges. Photo: Paul Sableman, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>,
+via <a href="https://commons.wikimedia.org/wiki/File:New_York_Stock_Exchange_(29392317621).jpg">Wikimedia Commons</a>.</figcaption></figure>
+<p><a class="chref" href="c2.html">Chapter II</a> ended with a bill: the rent on a bought call ($39 a night per $10,000) was bigger than the drift (about
+$11), and $10,000 became $45. Rent does not vanish, though. Whatever value melts out of an option overnight lands in the seller's
+pocket. So this chapter asks the mirror question: what if I stop being the tenant and become the landlord?</p>
+<p>It is the most seductive result in the thesis, and I nearly fell for it. On paper, selling puts overnight beat everything I tested.
+Then I priced the cost of trading options honestly, and it fell apart. Both halves matter.</p>
+<h2 id="sec-1">Becoming the landlord</h2>
+<p>A put is insurance against a stock falling. The buyer pays a premium up front; if the stock drops below an agreed price before expiry,
+the seller pays the difference, otherwise the seller keeps the premium. If you have bought travel insurance and had an uneventful
+holiday, you were the put buyer and the insurer was the seller. My puts are at the money (<a class="chref" href="c2.html">Chapter II</a>), and their rent,
+a cost to me there, is income here.</p>
+<p>The trade: at 4 pm I sell a one-week at-the-money put on each of the 15 stocks; at 9:35 the next morning I buy it back. On a quiet
+night the put is worth a little less, because a night's rent has melted, and I pocket the difference. If the stocks rose, I make more;
+if they fell hard, I pay. Every night for ten years, gains reinvested.</p>
+<p>I tested two sizes. <em>1x</em> sells enough puts that the account moves roughly like $10,000 of shares. <em>Cash-secured</em> sells only
+as many as my cash could pay for if the stocks fell and the puts were exercised: it always has the money to honour every policy. The
+1x seller does not, and leans on the broker to fill the gap. That difference decides who survives the worst night.</p>
+<figure id="fig-3-F01" class="fig fig-wide"><p class="fig-finding">Figure 1: On paper, selling puts overnight beat everything.</p><img src="img/3-F01.png" alt="On paper, selling puts overnight beat everything" loading="lazy"><figcaption>What $1 grew into (multiply by 10,000 for $10,000), log scale.
+Left: owning the shares. Middle: option strategies funds use, held a month at a time. Right: puts sold at the close and bought back
+at 9:35 am, at 1x and cash-secured.</figcaption></figure>
+<p>In the right-hand panel of <a class="figref" href="#fig-3-F01">Figure 1</a>, the 1x short put grew 29.0 times: $10,000 became $290,400. Holding the same 15 stocks,
+day and night, grew 20.2 times, to $202,300, already an extraordinary decade. The short put beat it, and the fund recipes in the
+middle panel sit below too. The cash-secured version grew 6.2 times, to $61,600: much less, but very good for something that never
+borrows a cent, and by the end of the chapter the only version I would consider touching.</p>
+<p>Look at the shape too. The 1x line climbs almost smoothly for years, drops like a stone in early 2020, then climbs again. It was up in
+9 of 10 calendar years and ahead of holding on 12 of 15 names. The one scar is March 2020, which <a class="chref" href="c6-2.html">Chapter VIc</a> covers
+night by night.</p>
+<figure id="fig-3-F02" class="fig fig-wide"><p class="fig-finding">Figure 2: On paper, the short puts were up in 9 of 10 calendar years.</p><img src="img/3-F02.png" alt="On paper, the short puts were up in 9 of 10 calendar years" loading="lazy"><figcaption>Each group of bars is one calendar year; each bar is
+one strategy's gain or loss that year, for the 15-stock portfolio. Green bars (numbers printed) = overnight short puts at 1x, at the
+chapter's paper cost of 3% per round trip.</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F02">Figure 2</a> most green bars sit well above zero. The best year was 2021, at +86%; the worst 2022, at −24%, when tech
+fell for most of the year and a seller who promised to stand behind the stocks paid out month after month. The cash-secured version
+moves about half as much both ways, as it should with fewer policies written.</p>
+<figure id="fig-3-F03" class="fig fig-tall"><p class="fig-finding">Figure 3: Per stock, it beat holding in 12 of 15.</p><img src="img/3-F03.png" alt="Per stock, it beat holding in 12 of 15" loading="lazy"><figcaption>For each stock, the growth per year of holding it (blue), owning it
+overnight (orange), short puts 1x (green) and cash-secured (yellow), and two fund strategies (pink, red).</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F03">Figure 3</a> the green bar is the longest for most stocks. Nvidia stands out at about 86% a year on paper: a stock that rises
+relentlessly overnight pays rent every night and rarely makes a claim. The three losers to holding, ASML, Cisco and Intel, made their
+money in the daytime or had big overnight drops: less drift to earn, more claims to pay.</p>
+<figure id="fig-3-F04" class="fig fig-wide"><p class="fig-finding">Figure 4: The deepest dip came all at once, in March 2020.</p><img src="img/3-F04.png" alt="The deepest dip came all at once, in March 2020" loading="lazy"><figcaption>Every day, how far each strategy sat below its own best value so
+far (0% = at a new high).</figcaption></figure>
+<p><a class="figref" href="#fig-3-F04">Figure 4</a> shows how the trade would feel to live with. In the COVID crash of March 2020 the 1x short put fell about 45% within
+days, about as deep as holding the stocks fell over all of 2022. The buy-and-hold investor in 2022 had months to think; the put seller
+in 2020 lost nearly half the account before there was time to think at all. The cash-secured version dipped about 24%: painful but
+survivable. Selling insurance feels calm for years, then hurts quickly. Insurers hold reserves for the bad year; an overnight put
+seller needs the same attitude.</p>
+<h2 id="sec-2">Why it wins on paper</h2>
+<p>A strategy that wins for reasons I cannot explain is one I would not trust. The put seller collects about the same rent the call buyer
+paid, and pays out on the big down nights. A put also gets cheaper when the stock rises, and these stocks did most of their rising
+while the market was closed (<a class="chref" href="c1.html">Chapter I</a>). So the seller is paid twice: for the passing of time and for the direction
+the stocks tend to move at night.</p>
+<figure id="fig-3-F05" class="fig fig-wide"><p class="fig-finding">Figure 5: Four ways to trade options overnight: only one makes money.</p><img src="img/3-F05.png" alt="Four ways to trade options overnight: only one makes money" loading="lazy"><figcaption>$10,000 in each of the four overnight option trades,
+reinvested every night, log scale. Dashed lines: holding the stocks and owning them overnight, for comparison.</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F05">Figure 5</a>, selling puts ends at $290,400, holding the stocks at $202,300, and owning the shares overnight at $77,700. The
+other three option trades fall away: selling calls $1,645, buying calls $45 (<a class="chref" href="c2.html">Chapter II</a>'s result), buying puts
+$0.21. The order follows two questions: do you collect the rent or pay it, and do you bet with the overnight rise or against it?
+Selling puts collects and goes with the rise. Selling calls collects but loses when stocks go up, so the drift eats the rent. Buying
+calls goes with the rise but pays the rent. Buying puts loses both ways: $10,000 becomes a couple of dimes.</p>
+<figure id="fig-3-F06" class="fig fig-wide"><p class="fig-finding">Figure 6: An average night for the seller: +$13 per $10,000.</p><img src="img/3-F06.png" alt="An average night for the seller: +$13 per $10,000" loading="lazy"><figcaption>Left: a waterfall of an average night per $10,000 of stock the
+puts cover. Blue adds money, red takes it away; green is the result, orange is plain shares for comparison. Right: the same by kind
+of night.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F06">Figure 6</a> is the bill, per $10,000 of stock covered. The stocks' small rise adds +$10.54 and the rent $40.44. Payouts on big
+moves take away $22.82 and the bid-ask gaps $14.86. Net: +$13.30 a night. The profit is what is left after two big numbers almost
+cancel, so a small change in either, especially the cost of trading, can wipe it out.</p>
+<p>By kind of night (right side), 93% of the profit came on weekends and holidays, only 22% of the nights. Time value melts by the
+clock, not by the trading day: sold on Friday and bought back on Monday, a put pays three days of rent for one night of risk. It is the
+same fact that made weekends the dearest nights for <a class="chref" href="c2.html">Chapter II</a>'s call buyer, seen from the other chair.</p>
+<figure id="fig-3-F07" class="fig fig-wide"><p class="fig-finding">Figure 7: Buy or sell, calls or puts: only selling puts has the wind behind it.</p><img src="img/3-F07.png" alt="Buy or sell, calls or puts: only selling puts has the wind behind it" loading="lazy"><figcaption>Four waterfalls, one per trade, each per
+$10,000 of stock on an average night: the stocks' rise, the rent, the big-move effect and the price gap.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F07">Figure 7</a> shows the same bill for all four trades: buying calls −$22 a night, buying puts −$43, selling calls
+−$7, selling puts +$13. Rent is the biggest item on every bill. Selling calls is the near miss: it collects the rent but
+gives away too much of the rise.</p>
+<figure id="fig-3-F08" class="fig fig-wide"><p class="fig-finding">Figure 8: The seller wins the quiet nights and gives it back on the big ones.</p><img src="img/3-F08.png" alt="The seller wins the quiet nights and gives it back on the big ones" loading="lazy"><figcaption>Top: how much better (blue) or worse (red) the
+short put did than owning shares, per $10,000, grouped by how far the stock moved overnight. Bottom: how often each size of move
+happens.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F08">Figure 8</a> shows <em>when</em> it makes money. On nights the stock moved less than 2% either way, the large majority, the seller
+beat shares by $5 to $18: quiet nights are rent nights. On a fall worse than −4% it lost $208 more than shares: the claim,
+plus the option's price jumping on fear. On a jump above +4% it gave up $139, because its profit is capped at the rent while the
+shareholder gets the whole rocket. So the seller is the mirror of <a class="chref" href="c2.html">Chapter II</a>'s call buyer: it wins small and often
+and loses big and rarely, and its result hinges on a handful of nights at the edges.</p>
+<figure id="fig-3-F09" class="fig fig-wide"><p class="fig-finding">Figure 9: Earnings nights are where it gets risky.</p><img src="img/3-F09.png" alt="Earnings nights are where it gets risky" loading="lazy"><figcaption>For each stock, the average overnight result of a cash-secured short put,
+as a share of the cash set aside: normal nights (yellow) and the 40 nights after earnings reports (red).</figcaption></figure>
+<p>The most predictable big nights are earnings nights: companies report after the close and the stock reacts overnight. In
+<a class="figref" href="#fig-3-F09">Figure 9</a> the normal nights (yellow) give a small, steady gain for every stock: the rent at work. The earnings nights (red) swing
+hard. Nvidia and Micron show big average gains: their shares tended to rise after reports, and the seller collected a premium priced
+for fear that did not come. Intel, Applied Materials and Cisco show big average losses after sharp falls. A few nights a year, the put
+seller is making a large bet on one company's report; over ten years those bets happened to come out well enough, but they are the
+first nights I would think about skipping.</p>
+<h2 id="sec-3">The catch</h2>
+<p>Here the best result in this dissertation becomes one of its warnings. Every night I sell at roughly the bid and buy back at roughly the
+ask (the spread, <a class="chref" href="c2.html">Chapter II</a>): half the gap on the way in, half on the way out. That is the round-trip cost.</p>
+<p>The model charges 3% of the option's price per round trip. That is not small for a trade that captures a sliver of the option each
+night: in <a class="figref" href="#fig-3-F06">Figure 6</a> the gaps already cost $14.86 a night against a net profit of $13.30.</p>
+<p>What do real options cost to trade? Research on real quotes found the average quoted bid-ask spread on S&amp;P 500 stock options is about
+17%. The same researchers, <a href="https://ideas.repec.org/a/oup/rfinst/v33y2020i11p4973-5014..html">Muravyev and Pearson</a>, show that
+traders who time their orders carefully pay much less, hence the title quoted at the top. Could a small investor do that on 15 stocks,
+at 4 pm and again at 9:35, every day, at the two most hectic moments of the day? I doubt it. So I re-ran the ten years at a range of
+costs.</p>
+<div class="table-wrap"><table><thead><tr><th>Gap lost each night</th><th>$10,000 becomes</th><th>Verdict</th></tr></thead><tbody><tr><td>0% (free)</td><td>$6.5 million</td><td>beats the S&amp;P 500</td></tr><tr><td>1%</td><td>$2.3 million</td><td>beats the S&amp;P 500</td></tr><tr><td>2%</td><td>$819,400</td><td>beats the S&amp;P 500</td></tr><tr><td>3% (our model)</td><td>$290,400</td><td>beats the S&amp;P 500</td></tr><tr><td>4%</td><td>$102,800</td><td>beats the S&amp;P 500</td></tr><tr><td>Just holding the S&amp;P 500</td><td>$37,900</td><td></td></tr><tr><td>5%</td><td>$36,400</td><td>makes money, less than the S&amp;P 500</td></tr><tr><td>6%</td><td>$12,900</td><td>makes money, less than the S&amp;P 500</td></tr><tr><td>7%</td><td>$4,556</td><td>loses money</td></tr><tr><td>8%</td><td>$1,611</td><td>loses money</td></tr><tr><td>10%</td><td>$201</td><td>loses money</td></tr><tr><td>17% (typical real gap)</td><td>$0.11</td><td>loses money</td></tr></tbody></table></div>
+<p class="table-cap">What $10,000 becomes in ten years of selling puts overnight at 1x, for each round-trip cost (the share of the
+option's price lost to the bid-ask gap each night).</p>
+<p>Free trading is a fantasy, and because the cost is paid every night, it compounds as hard as the gains do. The trade stops making
+money at 6.3% and beats just holding the S&amp;P 500 only below about 5.0%. At the 17% found on real quotes, $10,000 becomes eleven
+cents.</p>
+<p class="claim">The edge is real, but it is thinner than the toll at the door. Below 6.3% the landlord gets paid; above it the landlord pays.</p>
+<figure id="fig-3-F10" class="fig fig-wide"><p class="fig-finding">Figure 10: It stops making money at a 6.3% round-trip cost.</p><img src="img/3-F10.png" alt="It stops making money at a 6.3% round-trip cost" loading="lazy"><figcaption>Growth per year (1x size) as the round-trip cost rises, as a
+share of the option's price (left = free, right = the 17% research average). Green = short puts, yellow = <a class="chref" href="c2.html">Chapter
+II</a>'s calls.</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F10">Figure 10</a> the green line makes about 40% a year at 3%, loses roughly 12 points per extra 1%, and at 17% loses about
+two-thirds a year. The yellow line, the calls, is below zero everywhere: cheaper trading only softens their loss. For
+the short put to work, a round trip must stay comfortably under 5%, every night, for years. That is a condition on the market's
+plumbing, not on the overnight pattern: the idea could be right and the trade still lose.</p>
+<figure id="fig-3-F11" class="fig fig-wide"><p class="fig-finding">Figure 11: Every extra cent of spread comes straight off the seller's return.</p><img src="img/3-F11.png" alt="Every extra cent of spread comes straight off the seller&#x27;s return" loading="lazy"><figcaption>Each line is one cost of selling the put at 4 pm
+(half the bid-ask gap); left to right is the cost of buying it back at 9:35. The height is the 10-year compound return at 1x. The
+circle is the chapter's paper case.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F11">Figure 11</a> splits the toll into its 4 pm and 9:35 halves, to see whether one end of the day is the real problem. It is not: the
+lines fall steeply and almost in parallel, so the two costs simply add. There is no clever end of the day.</p>
+<figure id="fig-3-F12" class="fig fig-wide"><p class="fig-finding">Figure 12: If options lose only half their value overnight, it loses money.</p><img src="img/3-F12.png" alt="If options lose only half their value overnight, it loses money" loading="lazy"><figcaption>Growth per year as the price gap goes from zero
+(left) to double our estimate (right). Solid lines = full overnight rent, dashed = half; lighter/darker = options cheaper or dearer
+than our model (implied volatility). Left panel 1x, right panel cash-secured.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F12">Figure 12</a> tests the other big assumption: how much rent an option really sheds overnight. My model ages options by the clock, so a
+17-and-a-half-hour night melts as much as 17 and a half hours of trading. Nobody knows the true overnight rate without real prices, and
+some traders think options lose less while the market is shut. With full rent (solid), the base case is +40% a year at 1x and +20%
+cash-secured; with half (dashed), the same trades lose about 11% and 4% a year. The best result in this dissertation or a slow loss,
+resting on a quantity I cannot observe from share prices. I do not know yet, which is why I started collecting real quotes.</p>
+<figure id="fig-3-F13" class="fig fig-wide"><p class="fig-finding">Figure 13: The worst night cost 18.3% of the whole account.</p><img src="img/3-F13.png" alt="The worst night cost 18.3% of the whole account" loading="lazy"><figcaption>The 10 worst nights for the 1x short put (green), next to the
+cash-secured version (yellow) and owning the shares overnight (orange), on the same nights.</figcaption></figure>
+<p>Then there is plain risk (<a class="figref" href="#fig-3-F13">Figure 13</a>). On 13 to 16 March 2020 the 1x short put lost 18.3% of the account, more than the shares'
+11.9%; cash-secured lost 8.9%. The seller loses more than a shareholder because on a frightening night every option gets dearer as
+everyone wants insurance: it buys back a policy both deeper in trouble and priced for panic, while being capped at the rent on the best
+nights.</p>
+<figure id="fig-3-F14" class="fig fig-wide"><p class="fig-finding">Figure 14: The fund recipe with puts lost almost everything.</p><img src="img/3-F14.png" alt="The fund recipe with puts lost almost everything" loading="lazy"><figcaption>The 90/10 recipe (<a class="chref" href="c2.html">Chapter II</a>) with one-month
+options, renewed monthly. Left: $10,000 with calls (purple), with puts (green), and holding the stocks (blue). Right: year by year.</figcaption></figure>
+<p>Last, <a class="chref" href="c2.html">Chapter II</a>'s 90/10 recipe, which worked with calls ($371,500), run with puts (<a class="figref" href="#fig-3-F14">Figure 14</a>): it shrank to
+$277, up only in 2017-18 (+2.4%) and 2021-22 (+35.2%, when tech fell). Buying puts pays the rent and bets against the rise, the same
+losing combination as <a class="figref" href="#fig-3-F07">Figure 7</a>, held a month at a time. Same stocks, same model; the result flips on which side of the rent you
+sit and which way you face the drift.</p>
+<h3 id="sec-4">Measuring it for real</h3>
+<p>The one number history cannot give me is what these options really cost to trade at 4 pm and 9:35. Since 27 November 2026 I record
+live option quotes five times a day for 20 trading days. On the first day, the half-day after Thanksgiving, the 9:36 snapshot had no
+usable quotes; the later ones put the median round trip at about 4.1%, below the 5.0% line. But the median is only the middle stock:
+plugging each stock's own measured gap into the backtest turns $10,000 into about $1,142, because on a trade this thin the wide gaps
+do the damage. One thin half-day is not a measurement; twenty full days will be, and I will update this chapter then. So far the real
+evidence points the way of the research average, not the paper result.</p>
+<h2 id="sec-5">What the minute data changed</h2>
+<p>The first version of this chapter bought the puts back at the official open as a stand-in for 9:35. With the real 9:35 prices
+(<a class="chref" href="c2.html">Chapter II</a>) the paper result fell from $424,900 to $290,400, and the break-even cost from 6.6% to 6.3%. Five
+minutes, for a trade that lives on small margins, was worth a lot.</p>
+<figure id="fig-3-F15" class="fig fig-wide"><p class="fig-finding">Figure 15: Waiting five minutes costs the put seller about five points a year.</p><img src="img/3-F15.png" alt="Waiting five minutes costs the put seller about five points a year" loading="lazy"><figcaption>Growth per year over the 10 years, with the
+overnight trades closed at the official opening price (grey, what this chapter showed before) or at the real 9:35 price (blue).</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F15">Figure 15</a> the 1x short put drops from +45.5% to +40.1% a year and the cash-backed one from +22.2% to +19.9%, while plain
+overnight shares go the other way, from +19.4% to +22.8%. A shareholder only cares about direction, and the first five minutes on
+average added to the overnight rise. A put seller cares about direction <em>and</em> size: more movement means more claims, with the
+upside capped at the rent.</p>
+<figure id="fig-3-F16" class="fig fig-wide"><p class="fig-finding">Figure 16: The same five minutes make the seller pay out more on big moves.</p><img src="img/3-F16.png" alt="The same five minutes make the seller pay out more on big moves" loading="lazy"><figcaption>The average night per $10,000 for the put seller,
+split as in <a class="figref" href="#fig-3-F06">Figure 6</a>, buying back at the official open (grey) or at 9:35 (blue).</figcaption></figure>
+<p><a class="figref" href="#fig-3-F16">Figure 16</a> shows where the money went. The rent barely changed ($40.33 against $40.44) and the stocks' rise is a dollar higher,
+but payouts on big moves grew from $20.13 to $22.82, because the first minutes are the wildest of the day (<a class="figref" href="c2.html#fig-2-F15">Figure 15</a>). Net:
++$14.82 becomes +$13.30 a night. On earnings nights, where a third of the jump is gone by 9:35, the seller's average night fell from
++$39 to +$10: for the shareholder that trims the gain, but the seller is buying back insurance while the market is still lurching.</p>
+<p>Every assumption that moved towards the real world, real costs, real overnight decay, real morning prices, moved against the seller.
+When a result gets worse every time the data gets better, I believe the direction of travel more than the starting point.</p>
+<h2 id="sec-6">Staying out of a margin call</h2>
+<p>A bought call is paid in full and cannot be margin-called (<a class="chref" href="c2.html">Chapter II</a>). A sold put is a promise to pay if the stock
+falls. Selling it without the cash to buy the shares is selling uncovered (“naked”), and the broker, on the hook if you cannot pay,
+holds margin against it: a deposit the landlord's bank demands in case the building burns down.</p>
+<p>The exchange minimum is the put's price plus 20% of the share price, less any amount the put is out of the money, and never less than
+10% of the strike (<a href="https://www.cboe.com/us/options/strategy_based_margin">Cboe's margin table</a>). Brokers may ask more and raise
+it at any time without notice (<a href="https://www.finra.org/rules-guidance/rulebooks/finra-rules/2264">FINRA's margin disclosure
+statement</a>), and only approved accounts may sell uncovered options at all. At my 1x size the broker wants about 45% of the account
+the moment I sell, so it would let me sell at most about 2.4x.</p>
+<p>The cruel detail: options do not trade at night. If the stocks gap down, the broker sees the damage at 9:30, in the wildest minutes of
+the day, and any forced buy-back happens at the worst prices. So my test: after each night, at the open and at 9:35, was the account
+still worth more than the broker requires?</p>
+<figure id="fig-3-F17" class="fig fig-tall"><p class="fig-finding">Figure 17: At 1x, a 12% overnight fall brings a margin call at a 30% house rate.</p><img src="img/3-F17.png" alt="At 1x, a 12% overnight fall brings a margin call at a 30% house rate" loading="lazy"><figcaption>Each bar is one size of the put trade. Its
+length is how far all 15 stocks must fall overnight for a margin call at a 30% house rate; the small print gives the exchange minimum
+(20%), 25% and 40%, and the red dot the fall that wipes the account out. The dashed line is the worst real night.</figcaption></figure>
+<p>In <a class="figref" href="#fig-3-F17">Figure 17</a>, at 1x a uniform 12% fall in one night brings a call at a 30% house rate (<a class="chref" href="c2.html">Chapter II</a>), or 17%
+at the exchange minimum. The worst
+night in ten years was a fall of 11.9%, on 16 March 2020: far too close. At 1.5x and 2x there is no room at all at 30%: the broker
+would call on the first dip, or refuse the trade. The worst night of the next ten years has no obligation to be gentler.</p>
+<figure id="fig-3-F18" class="fig fig-tall"><p class="fig-finding">Figure 18: On 16 March 2020 the 1x seller had 3% of the account to spare.</p><img src="img/3-F18.png" alt="On 16 March 2020 the 1x seller had 3% of the account to spare" loading="lazy"><figcaption>After each night: how much the account was worth
+above what the broker requires, as a share of the account, at three requirement levels. Below zero = margin call; red dots mark the
+calls at 40%.</figcaption></figure>
+<p><a class="figref" href="#fig-3-F18">Figure 18</a> runs the test night by night for the 1x seller. At the exchange minimum it was never in trouble (closest: 21% spare).
+At a 30% house rate it survived 16 March 2020 by 3 cents in the dollar; at 40% it would have been called on 5 nights, 4 of them that
+March. Single stocks are worse: the worst single-stock night here was
+Intel's 29% fall on 30 October 2026, after its earnings report, with nothing to cushion a seller of puts on that one name.</p>
+<p>So the best result in this dissertation depends on the broker's house rate being 30% and not 40% on one specific night, and on the
+broker not raising it mid-crash, which it may do without notice. That is not a margin of safety; it is luck that held.</p>
+<p class="claim">At 1x, ten years of selling puts came within three cents in the dollar of a margin call. The brake is not optional.</p>
+<figure id="fig-3-F19" class="fig fig-tall"><p class="fig-finding">Figure 19: The brake made the seller safer and, on paper, richer.</p><img src="img/3-F19.png" alt="The brake made the seller safer and, on paper, richer" loading="lazy"><figcaption>Top: what $10,000 became on paper (3% round-trip cost, as in
+the chapter); bottom: the worst fall from a high. ‘Brake' = drop to the cash-secured size while the nights swing more than twice their
+normal size. ‘Made safe' = also never bigger than would survive a night twice as bad as the worst of the past year.</figcaption></figure>
+<p>So I built a brake simple enough to follow without a computer: when the nights swing more than twice their normal size, drop to the
+cash-secured size until they calm down. A stricter “made safe” version also caps the size so the account would survive a night twice
+as bad as the worst of the past year. In <a class="figref" href="#fig-3-F19">Figure 19</a> the brake fired on only 4% of nights, but the right ones: $309,400 instead
+of $290,400, with the worst fall cut from 45% to 31%. Cash-secured can never be called; it made $61,600. I would not read much into
+the brake's extra profit, which came mostly from one month in 2020. I do trust the logic: write fewer policies when the weather turns,
+and decide that before the storm.</p>
+<p>My rules, if I ever sold puts overnight: cash-secured for no margin risk at all; otherwise 1x at most, at a broker whose house rate I
+know is 30% or less, with the brake on. None of it changes the catch: the cost of getting in and out still decides whether the trade
+makes money.</p>
+<h2 id="sec-7">Where this leaves me</h2>
+<p>The trade is built the right way round: the bill, the timing and the weekend effect all make sense. I believe the mechanics. But the
+margin is too thin for the real world: real quoted spreads wipe it out, half the overnight rent turns it into a loss, and at its paper
+size it barely escaped a margin call.</p>
+<p>So my assessment, and I will stick to it: the overnight pattern is real, and selling puts is the right-shaped way to harvest it with
+options, but for a small investor paying real spreads it is not a trade, it is a donation to whoever makes the market. The people who
+collect this rent profitably are the ones who <em>set</em> the bid and the ask, not the ones who cross it. If twenty full days of live
+quotes show round trips reliably under 5% at 4 pm and 9:35, I will say so and rewrite this chapter.</p>
+<div class="bridge"><hr class="bridge-rule"><h2 class="bridge-title" id="sec-8">What this leaves open</h2><p>Two chapters, one lesson: options can amplify the night, but the toll at the door decides everything. In <a class="chref" href="c2.html">Chapter II</a> I
+paid rent bigger than the gain; here I collected the rent and handed most of it back to the spread.</p>
+<p>The edge was never in the options. It was in the shares, in <a class="chref" href="c1.html">Chapter I</a>'s fact that these stocks did most of their
+rising while the market was closed. So <a class="chref" href="c4.html">Chapter IV</a> goes back to the simplest version: no contracts, no rent, no option
+spreads. Just the shares, close to open, every day, next to what every investor can do: buy the S&amp;P 500 and hold it.</p></div>
+<div class="news"><h2 class="news-title" id="sec-9">In the news</h2><ul class="news-list">
+<li class="newsitem"><a href="https://ideas.repec.org/a/oup/rfinst/v33y2020i11p4973-5014..html">Options Trading Costs Are Lower than You Think</a><span class="news-src">Muravyev and Pearson, The Review of Financial Studies, 2020</span><span class="news-url">https://ideas.repec.org/a/oup/rfinst/v33y2020i11p4973-5014..html</span></li>
+<li class="newsitem"><a href="https://www.citadelsecurities.com/news-and-insights/retail-detail/the-toolkit-expands/">The toolkit expands (retail options trading)</a><span class="news-src">Citadel Securities</span><span class="news-url">https://www.citadelsecurities.com/news-and-insights/retail-detail/the-toolkit-expands/</span></li>
+<li class="newsitem"><a href="https://www.wealthmanagement.com/equities/retail-investors-are-in-love-with-same-day-options">Retail Investors are in Love with Same Day Options</a><span class="news-src">WealthManagement.com</span><span class="news-url">https://www.wealthmanagement.com/equities/retail-investors-are-in-love-with-same-day-options</span></li>
+<li class="newsitem"><a href="https://www.schwab.com/learn/story/trading-near-bells">Trading Near the Bells</a><span class="news-src">Charles Schwab</span><span class="news-url">https://www.schwab.com/learn/story/trading-near-bells</span></li>
+</ul><p class="news-note">Articles found by web search in November 2026 and linked as published.</p></div>
+<div class="wordsbox"><h2 class="words-title" id="sec-10">Words I use in this chapter</h2><dl class="words-list">
+<dt>Selling (writing) a put</dt><dd>taking the premium and the risk of paying out</dd>
+<dt>Round-trip cost</dt><dd>the share of the option's price lost to the bid-ask gap getting in and out</dd>
+<dt>1x</dt><dd>puts sized so the account moves roughly like $10,000 of shares</dd>
+<dt>Cash-secured</dt><dd>keeping enough cash to buy the shares if the put pays out</dd>
+<dt>Earnings night</dt><dd>the night a company reports its results; moves are bigger</dd>
+<dt>Uncovered (naked) put</dt><dd>a sold put without the cash set aside to buy the shares; the broker holds margin against it instead</dd>
+<dt>Brake</dt><dd>dropping to the cash-secured size while the nights swing more than twice their normal size</dd>
+</dl></div>
+<h2 class="howi-title" id="sec-11">How I worked this out</h2><p class="howi">Same 15 stocks and option model as <a class="chref" href="c2.html">Chapter II</a>. Sell a one-week at-the-money put at the official close, buy
+it back at the real 9:35 price (Alpaca one-minute bars, SIP feed, split-adjusted), every trading day, Nov 2016 to Nov 2026; on paper the
+cost is 3% of the option's price per round trip. The section on the catch re-runs it at round-trip costs from 0% to 17% and with
+options losing only half their modelled value overnight; the section on the minute data compares with the earlier version that bought
+back at the official open. Live quote collection: Yahoo option chains at 09:36, 09:50, 12:00, 15:45 and 15:58 New York time from 27 Nov
+2026.</p>
+<nav class="chap-nav"><div class="chap-nav-in"><a class="prev" href="c2.html">&larr; Previous: Renting the Night</a><a class="next" href="c4.html">Next: Just the Shares &rarr;</a></div><p class="chap-contents"><a href="index.html">Contents</a></p></nav>
+</article>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>
