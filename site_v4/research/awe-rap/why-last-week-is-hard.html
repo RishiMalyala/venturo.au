@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why last week is the hardest part · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-11">
+<meta name="sources" content="Adv_Weather_Energy/analysis/analysis_v1.md">
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">AWE-RAP: analog retrieval forecaster</a> &rsaquo; <span>Why last week is the hardest part</span></nav>
+<p class="note-date">November 2026 · Research note</p>
+<h1>Why last week is the hardest part</h1>
+
+<p>Before building the next model I did something I should have done long before: I stopped evaluating and started auditing. The plan was a new architecture, and new architectures are expensive in compute and in months, so the first job was to find out where the error actually lives, on the standard test itself, 7,413 forecast origins, scored step by step. Weekly persistence, the baseline the corrected models had finally edged under, at mean absolute error 1.4562 megawatts, is a copy of last week. The question was: what does a copy of last week fail to see?</p>
+
+<p>The answer was uncomfortably clean: the error is not spread across the calendar, it is concentrated. Take the month of March 2020: the first week of the pandemic, when the city stopped going to work midweek. Persistence errs 4.22 there; the deep model 3.29; persistence's mean bias is +2.72, meaning last week's offices were a fantasy to this week's streets. Now look at June 2021: the hard lockdown began that month and the Monday after the Queen's Birthday fell in the same week, and persistence errs 3.30 against the model's 3.26, with bias +1.29, and on individual days it is worse: on 21 June, persistence 5.35 and the deep model still 5.20. Two months out of roughly two test years carry about 56 percent of persistence's total absolute error. The city's behaviour shifted level, twice, and nothing in a copy of last week can see a level shift coming.</p>
+
+<figure class="fig">
+<p class="fig-finding">Two months in a test of roughly two years tower over every other bar in the error record.</p>
+<img src="../img/awe7_mae_by_month.png" alt="Forecast error by month across the test period with two towering months" loading="lazy">
+<figcaption>What to look at: mean error drawn month by month across the whole test stretch. Most months sit in a narrow low band; the pandemic's first month and the lockdown months rise above them like towers, exactly the months the passage above describes. What it tells us: an average error is a story about the calendar told by someone who never read it. The audit's whole design came out of this picture: fix the months where the city changed its mind, and the headline number follows them down.</figcaption>
+</figure>
+
+<h2>The calendar nobody feeds the model</h2>
+
+<p>The same audit on the calendar: steps marked by something unusual (a public holiday, the Friday before one, the shutdown weeks, a bank holiday) are 2.3 percent of all steps and 6.4 percent of the error. Three times their share. Neither the deep model nor persistence treats them specially, because neither is told about them in a way it can use: the models see hour-of-day and day-of-week as smooth cycles, and a holiday is not a cycle, it is an event.</p>
+
+<p>A second structural fact came from the weather side of the ledger. The temperature forecasts the models are given get worse with lead time in a very regular way: mean absolute error on the simulated forecast runs 1.08 degrees at day one, then 1.31, 1.55, 1.81, 2.03, 2.28 and 2.51 by day seven. More than doubling. Any weather-driven correction the model makes at day seven rests on a number that is twice as wrong as the one at day one, which is exactly why the corrected model's edge faded across the week unless it was trained, like the final version, to expect exactly this decay.</p>
+
+<h2>A ladder with no learning at all</h2>
+
+<p>The most sobering part of the audit was building nothing, no network, no training, and watching how far pure reasoning about the problem gets. Take the average of the same hour at one, two and three weeks back: 1.6426. Take their median: 2.0485, worse, because the mean accidentally smooths across level shifts while the median picks a side. Persistence plus a decaying correction from the most recent days' anomaly: 1.3754. A holiday-aware analog (find the nearest calendar-comparable day, same weekday, no holiday in sight, then transplant its profile): 1.3772. The analog with the recent-anomaly correction: 1.3036, with no weather and no learning whatsoever. Add the weather correction transplanted between analog and target weeks and it moves to 1.2130 under simulated forecasts and 1.1474 with observed weather. To put that in perspective, the best deep models of the previous project live in the 1.3s: a structured retrieval idea, written in a day of scripting, matches months of gradient descent.</p>
+
+<figure class="fig">
+<p class="fig-finding">A week that breaks last week's pattern is where the analog idea earns its keep.</p>
+<img src="../img/awe2_example_weeks.png" alt="Example test weeks with measured demand, persistence and the retrieval forecast" loading="lazy">
+<figcaption>What to look at: several held-out weeks carrying the measured demand, persistence's copy of the week before, and the retrieval model's forecast. On ordinary weeks the traces lie almost on top of each other; at the level shift the copy goes on reciting the old week while the retrieval forecast bends toward the new one. What it tells us: this is the audit made visible. The error lives in the break weeks, so any method worth building has to be judged there, one week at a time, not in a comfortable average.</figcaption>
+</figure>
+
+<p>The extended test (a longer stretch including a full summer and a Christmas, 22,561 origins) sharpened the same lesson rather than contradicting it. What the audit changed was my architecture, and my respect for baselines. A forecast system is a theory of why last week might be wrong. Persistence has no theory; the corrected models have a theory of weather, which is why they win on hot afternoons and nowhere else; the level shifts and the events need a theory of regimes: days that are not in the calendar-as-cycle because they are news. The next build starts from that: retrieve the days that resemble the target, transfer them with the weather difference accounted for, and keep correcting as reality arrives. That model has a name now, and the next note is its scorecard.</p>
+
+<figure class="fig">
+<p class="fig-finding">Retrieval shows its work: which precedent days the forecast is actually leaning on.</p>
+<img src="../img/awe7_attention_analogs.png" alt="Attention weights over candidate analog days from recent weeks and last year" loading="lazy">
+<figcaption>What to look at: how much attention the retrieval model puts on each candidate analog day, from the recent weeks and from around the same date a year back. The weights are not uniform: recent days carry the level, year-ago days carry the season, and on eventful days one or two analogs dominate the pool. What it tells us: retrieval makes the model's reasoning legible in a way a regression head never is. You can see which precedent a forecast rests on, and when the answer is almost none of them, you can watch the model improvise.</figcaption>
+</figure>
+
+<nav class="post-nav"><a class="post-nav__home" href="index.html">This sub-project</a>
+<a class="post-nav__next" href="awe-rap-scorecard.html">The new model's scorecard &rsaquo;</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

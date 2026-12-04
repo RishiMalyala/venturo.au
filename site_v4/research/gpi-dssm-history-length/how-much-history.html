@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much history does a forecast need? · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-10">
+<meta name="sources" content="GPI_DSSM_SequenceLength/PROJECT_NOTES.md;GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md">
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">How much history does GPI-DSSM need?</a> &rsaquo; <span>How much history does a forecast need?</span></nav>
+<p class="note-date">October 2026 · Research note</p>
+<h1>How much history does a forecast need?</h1>
+
+<p>A quiet question that had been bothering me for a year: the original model read six weeks of history because that is what the first script happened to do. Is six weeks actually good? Nobody had checked. The experiment is as clean as I know how to make it: fix everything (the model, roughly 43k parameters, the split, the optimiser, the seed, even the deliberate choice to keep the old unshifted weather join so the answer would speak to the original question), and vary only the length of history the model can see: one day, three, seven, fourteen, twenty-eight, forty-two days. Every length forecasts the same seven days ahead, from exactly the same forecast origins, so every number below is against exactly the same truth.</p>
+
+<h2>The answer is a U</h2>
+
+<p>Test error, in megawatts, with root-mean-square error in brackets: one day of history, 6.053 (8.085); three days, 5.437 (7.152); seven days, 5.173 (6.570); fourteen days, 5.607 (7.077); twenty-eight days, 6.825 (8.794); forty-two days, 6.637 (8.533). Seven days wins. Not marginally: the week beats the fortnight by 7.7 percent and wins at 75 percent of individual forecast origins, which means it is not one lucky week carrying the average. Past a week, more history stops helping and starts hurting: the month and six-week versions land 22 percent and 18 percent worse than the week. Too little history and the model cannot see the rhythm of the days; too much and the extra weeks are noise it has to learn to ignore, with the same small capacity and nothing else to spend it on.</p>
+
+<figure class="fig">
+<p class="fig-finding">Error against history length traces a U: a week of history is the bottom.</p>
+<img src="../img/Fig1_error_vs_history_length.png" alt="Test error as a function of input history length" loading="lazy">
+<figcaption>What to look at: the curve of test error falling from one day of history down to a minimum at seven, then climbing again through a month and six weeks, with the no-learning persistence line running flat beneath it all. The bottom of the U, one week, is also the length weekly persistence is built on, which should make anyone pause. What it tells us: memory is not free. The model pays for every extra week in attention and noise, and the sweet spot on this data is the shortest rhythm the grid itself respects.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The penalty grows with every day you look ahead, for every length of memory, and the curves fan apart.</p>
+<img src="../img/sl_mae_by_day_ahead.png" alt="Forecast error by day ahead for each history length" loading="lazy">
+<figcaption>What to look at: error in megawatts plotted against how many days ahead the forecast reaches, one curve per history length, all of them rising from tomorrow toward a week out. The separation between the curves is the price or the prize of memory at each horizon. What it tells us: a U-shaped result averaged over the week could hide a crossover, where long memory pays off by day seven. Nothing crosses here; the short histories are simply ahead everywhere, which is what makes the seven-day choice feel structural rather than accidental.</figcaption>
+</figure>
+
+<p>And here is the pause. Weekly persistence, copy last week with no learning at all, scored 1.037 on this test and beat every model at every history length. The models all over-predicted, by +3.7 to +5.3 megawatts, drowning in the same post-pandemic drift that has haunted this dataset; a longer history mostly gave them more material to be confidently outdated about. For context, the original configuration (six weeks of history read by the full model) had measured 4.88 against persistence's 2.11 on its own earlier test; the pattern held even as everything around it changed. Six weeks was never a tuned choice. It was a habit.</p>
+
+<figure class="fig">
+<p class="fig-finding">Six lengths of memory, the same held-out week: the curves part ways exactly where the week breaks its pattern.</p>
+<img src="../img/sl_example_test_weeks.png" alt="Example test weeks forecast by models with different history lengths" loading="lazy">
+<figcaption>What to look at: a few held-out weeks drawn once per history length, the measured demand under each model's forecast. On ordinary days the lines lie almost together; on the days that do not resemble the recent past, the long-memory versions swing furthest. What it tells us: the U in the summary table is made here, in individual afternoons where a longer past argued more confidently for the wrong answer. Averaging hid nothing, but the mechanism only becomes visible one week at a time.</figcaption>
+</figure>
+
+<h2>What it cost, and what it means</h2>
+
+<p>There is a second axis here: cost. Reading six weeks of quarter-hourly history means the attention layer compares thousands of steps with each other, and attention grows with the square of the sequence. The longest runs needed around 200 minutes of GPU time where the weekly model trains in a fraction of that, and buys worse numbers with it. If the choice is between a week and six weeks, this dataset says take the week twice: better accuracy and a fraction of the compute-charge.</p>
+
+<figure class="fig">
+<p class="fig-finding">Longer inputs train slower and settle no lower: the cost side of the U, epoch by epoch.</p>
+<img src="../img/sl_training_curves.png" alt="Training curves for models with different history lengths" loading="lazy">
+<figcaption>What to look at: the descent of validation loss against epochs for each history length, plotted together. The long-memory curves take longer per epoch by a wide margin, and none of them finishes the race ahead of the weekly model. What it tells us: the extra weeks of history cost compute and buy nothing in return, not even a lower training loss to console the patience they demand. When a design choice is worse on both accuracy and cost, the experiment has said everything an experiment can say.</figcaption>
+</figure>
+
+<p>The honest caveats. One week being best is a claim about this substation, this split, and a test period dominated by pandemic-shaped drift; a series in steady growth might reward longer memories for the trend alone. The sweep fixed the seed, and I know from later work that single-seed gaps of half a megawatt are entirely possible; the ordering of seven versus fourteen survived at 75 percent of origins, which is reassuring, not conclusive. And against persistence, nothing here is conclusive in the models' favour at all; the honest reading is that long-history deep learning was not the answer, and the real wins in this project came from what information you feed the model, which is exactly where the next notes go.</p>
+
+<nav class="post-nav"><a class="post-nav__home" href="index.html">This sub-project</a>
+<a class="post-nav__next" href="what-to-feed-the-model.html">What to feed the model &rsaquo;</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

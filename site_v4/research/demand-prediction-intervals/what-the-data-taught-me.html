@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the data taught me · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-10">
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md;GPI_DSSM_SequenceLength/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">Prediction intervals for substation demand</a> &rsaquo; <span>What the data taught me</span></nav>
+<p class="note-date">October 2026 · Research note</p>
+<h1>What the data taught me</h1>
+
+<p>Every model in this research sits on one joined table: half-hourly and quarter-hourly demand from the City Central substation, weather from the nearest station, matched in time. For a long time I treated that join as given. It was not. This note collects what the data itself taught me, because each of these findings changed a result more than any architecture did.</p>
+
+<figure class="fig">
+<p class="fig-finding">The whole record on one canvas: daily demand in megawatts, the pandemic dip, and the blocks every split has to live inside.</p>
+<img src="../img/mg_data_and_split.png" alt="Daily substation demand over the whole record with the train, calibration and test blocks shaded" loading="lazy">
+<figcaption>What to look at: one long curve of daily demand in megawatts, shaded into the training, calibration and testing blocks, with the empty dark months and the pandemic-era collapse visible as a deep gouge partway along. What it tells us: this picture, not any model, is the real boundary of the study. Once you see where the silence and the dips sit, you can also see which blocks of calendar are fair game for training and which are quietly unrepresentative. Every result that follows inherits the shape of this strip.</figcaption>
+</figure>
+
+<h2>The missing midnights</h2>
+
+<p>The first surprise: for a full year of the record (every single day from May 2021 to the end of April 2022), the substation log simply has no reading at 00:00. Each day carries 95 rows where it should carry 96, and scattered around the record are another stretch of missing chunks near the end of 2020, on the order of 380 half-hour steps in all. Nothing crashed, because nothing was supposed to notice: the table just had fewer rows on those days.</p>
+
+<p>And that is exactly what broke things, because my windowing code indexed by row position rather than by timestamp. "Look one week back" was implemented as "go back 672 rows", which is a week only on days with no missing readings. On the year of missing midnights it drifts: by the end of the affected stretch, the anchor the model believed was last Wednesday evening was actually a few hours off, and the drift accumulates within every window that straddles the bad days. Measured properly: 66.9 percent of test-set anchors were not exactly one week behind their target, and 9.4 percent of training anchors were wrong too. Every week-over-week comparison the models leaned on was quietly smeared.</p>
+
+<p>The repair was to rebuild the table on a regular clock grid, adding 2731 rows: 412 filled by interpolation across small gaps, and 2319 left blank and explicitly marked as outage, no invented numbers where the meter was silent. The effect was dramatic and humbling: the simplest baseline in the whole project, copy-last-week, improved its test error from 2.40 to 1.14 megawatts. The baseline had not gotten smarter. The ruler had stopped bending.</p>
+
+<figure class="fig">
+<p class="fig-finding">Zoomed in, the easy hours are the overnight trough and the misses hide at the peaks, exactly where a bent ruler does its damage.</p>
+<img src="../img/mg_zoom_trough_and_peak.png" alt="Zoomed views of the overnight trough and the daily peak with forecast and measured demand" loading="lazy">
+<figcaption>What to look at: two zoomed panels, the overnight trough where load barely moves and the daily peak where it moves most, each with the measured trace and the forecast beside it. The trough is almost embarrassingly easy; at the peak the two lines separate. What it tells us: aggregate error numbers hide this split. The hours where a mis-anchored week-over-week comparison hurts are the hours the grid actually cares about, and a quiet midnight mean error of a bent ruler shows up as a loud evening mistake.</figcaption>
+</figure>
+
+<h2>Weather an hour behind? No, ten</h2>
+
+<p>The second surprise was in the join itself. The weather feed's timestamps are UTC (coordinated universal time, the timezone of weather models), while the demand log runs on Australian Eastern Standard Time, ten hours ahead. Joined naively, the weather sat ten hours out of phase: the model was told about the afternoon heat wave while the substation was still in the morning. The evidence is unambiguous once you look: solar radiation in the raw feed peaks at 02:00, because 02:00 UTC is noon in Sydney. Shifting the weather forward by ten hours maximises the summer correlation between demand and temperature, at 0.563, with the radiation peak landing at 12:00 where it belongs.</p>
+
+<p>Two honest complications. Older projects, including the ones whose figures are already written up, joined the tables unshifted; correcting them silently is not on the table, and anyone comparing results across projects needs to know which ruler each one used. And in one deliberately faithful re-run of the original sequence-length experiment I left the unshifted join exactly as it was, at my own request, so that experiment could answer the question it was originally built to answer rather than a new one. Consistency of the question matters more than cosmetic correctness applied halfway.</p>
+
+<p>Once the joined table was fixed, the honest move was to slice the model's coverage every way the data can be cut: how far ahead, which month, how hot.</p>
+
+<figure class="fig">
+<p class="fig-finding">Cut the record by season, temperature and lead time and the miscalibration stops looking like noise and starts looking like structure.</p>
+<img src="../img/mg_coverage_by_context.png" alt="Band coverage sliced by forecast lead, month and temperature decile" loading="lazy">
+<figcaption>What to look at: sets of bars or marks showing how often the band caught the truth, split by how many days ahead the forecast reached, by month, and by temperature decile, against the coverage level the band promised. Some slices sit near the promise, others sag away from it. What it tells us: a single headline coverage number averages over weather and calendar as if they were the same problem. When the record is sliced, doubt turns out to be organised, and a mismatch between the weather ruler and the demand clock is exactly the kind of thing that would organise it wrongly.</figcaption>
+</figure>
+
+<h2>Zeros that are not zeros</h2>
+
+<p>The third lesson is the oldest trap in the trade: missing data stored as zero. Across roughly eight months (September 2020 through April 2021), the demand column is exactly zero around the clock. Not a dead city; a dead feed. Any window touching those months carries a year-ago input channel that is a flat lie, and the first defence is simply to refuse or flag windows whose year-ago span falls in the dark months. Finally, the record itself is shorter than its filename suggests and spans only from September 2014 (when the weather series starts) to April 2022, which sets the hard boundaries every split in every project has to live inside.</p>
+
+<figure class="fig">
+<p class="fig-finding">The test period drawn as a landscape: blocks, gaps and seasons, not a single clean number.</p>
+<img src="../img/mg_test_timeline.png" alt="Timeline of the held-out test period showing its blocks and gaps" loading="lazy">
+<figcaption>What to look at: the held-out stretch of calendar laid out end to end, blocks of testing separated from blocks of calibration, the silent months left visibly blank. The eye notices the shape before any statistic is quoted. What it tells us: every coverage or error number in this research is a summary of a handful of weeks like these, and the weeks are not interchangeable. Knowing which block a number came from, and what the months around it looked like, is part of knowing what the number means.</figcaption>
+</figure>
+
+<p>None of this was exotic. Missing midnights, a timezone mismatch, zeros standing in for silence: every practitioner has heard all three, and this project still tripped on all three, because data cleaning is not a phase you pass but an assumption you keep auditing. The fixes moved the simplest baseline's error by more than a factor of two, which is more than any model change in the whole study achieved that year. I stopped trusting any number in this research, afterwards, until I could point at the row-level evidence behind it.</p>
+
+<nav class="post-nav"><a class="post-nav__prev" href="mc-dropout-bands.html">&lsaquo; Uncertainty bands and the calibration idea</a>
+<a class="post-nav__home" href="index.html">This sub-project</a>
+<a class="post-nav__next" href="bands-go-wrong-on-one-side.html">When the band goes wrong on one side &rsaquo;</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

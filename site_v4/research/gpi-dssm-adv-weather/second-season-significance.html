@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A second season, eight seeds, and a significance test for every step · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-12">
+<meta name="sources" content="GPI_DSSM_Adv_Weather/results_v7/compare/table_v7.md;GPI_DSSM_Adv_Weather/results_v7/compare/summary_v7.md;GPI_DSSM_Adv_Weather/results_v7/compare/old_vs_new.md;GPI_DSSM_Adv_Weather/results_v7/compare/numbers_v7.json;GPI_DSSM_Adv_Weather/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">GPI-DSSM-Adv Weather</a> &rsaquo; <span>A second season, eight seeds, and a significance test for every step</span></nav>
+<p class="note-date">December 2026 · Research note</p>
+<h1>A second season, eight seeds, and a significance test for every step</h1>
+
+<p><a href="correcting-last-week.html">The November note</a> ended on a sentence I never quite believed. The best model I had built beat weekly persistence, but on the paper's test the margin was 0.093 megawatts and the Diebold-Mariano p was 0.350. That is not a win; that is a shrug with a decimal point. When I listed the fragilities of that result, almost none of them were about the model. They were about the measuring stick: a test window of 7,413 origins spanning roughly 77 days with almost no summer in it, models trained on two or three seeds, and a development path presented as a ladder of improvements nobody had actually tested. So in early December I reopened the weather project with a promise to myself: no new ideas. Forty-six reruns of what already exists, pointed at better questions.</p>
+
+<p>Three things changed. First, a second test season: September 2021 through April 2022, every hour its own forecast origin, 4916 origins in all, containing a real Sydney summer and the Christmas shutdown. Neither appears in the paper's window. One wrinkle made it a build rather than a re-split: the model reads the same moment a year earlier as one of its channels, and that year-earlier window falls inside the months the record lost its demand readings, so the year-ago copy had to be assembled from 730 days back. Second, eight seeds instead of three, keeping the three that existed and adding five fresh ones, because I have learned to distrust single-seed orderings. Third, statistics everywhere: a Diebold-Mariano test comparing the two models' errors at every one of the origins, Holm-corrected across the six consecutive steps of the development path, plus the ablation that had been on my wish list since October: the same model with the encoder's state forced to zero, to answer the question of what the old Transformer backbone actually contributes.</p>
+
+<h2>The win over persistence finally becomes real</h2>
+
+<p>On the paper's season, the proposed model scores 1.363 megawatts against persistence's 1.456, a gap of 0.093 that the test calls noise. On the second season persistence falls apart: copying last week now costs 2.703 megawatts, because summer and a holiday shutdown are exactly when last week stops resembling this one. The model drops to 2.029 with the same machinery and the same weights for how to use forecast weather, and the gap, 0.674 megawatts, is significant with p 9.2e-08. That fixes the single biggest weakness of the published result. The gain sits where the design says it should: on summer working-day afternoons the model beats persistence by 2.138 megawatts across 1828 origins (p 1.0e-08), and on hot steps by 1.631 megawatts across 3905 origins (p 9.6e-10). Every weather-fed variant in the family clears persistence on this season by between 0.674 and 0.924 megawatts, all far below p 0.05.</p>
+
+<figure class="fig">
+<p class="fig-finding">On the harder season the model never comes close to catching persistence; it opens at 1.94 and closes the week at 2.10, while copying last week sits near 2.70.</p>
+<img src="../img/aw7_lead_day.png" alt="Forecast error by day ahead on the extended test for three models and weekly persistence" loading="lazy">
+<figcaption>What to look at: forecast error against how many days ahead the forecast reaches, day one to day seven, on the second season with simulated forecast weather. Three model curves sit low and climb gently; the weekly persistence line runs flat and high near 2.70. The proposed thirteen-variable model drifts from 1.94 to 2.10, while two alternatives, the seventeen-variable comparison model and the one with the encoder removed, sit slightly below it from day two on. What it tells us: November's ghost, the model losing to persistence at the far end of the week, is gone: the gap is wide at every lead. But the proposed model is not the fastest curve here either, which is a honesty check I will come back to.</figcaption>
+</figure>
+
+<h2>Eight seeds settle nothing about the number of variables</h2>
+
+<p>The 13-versus-17 weather-variables question is the one the October iteration left dangling, and eight seeds answered it the way good experiments do: by making the question wrong. On the paper's season, the forecast-aware prior with 13 variables scores 1.363 with a seed spread of 0.022, and the 17-variable version 1.395 with a spread of 0.047; the gap of 0.032 is not significant (p 0.365). The ordering I chose in November survives. On the second season it reverses: 1.861 beats 2.029, a margin of 0.168 with p 0.002, and the proposed 13-variable model wins only 1 of 8 seeds. The no-prior joint head has its own inversion: 17 variables is better in season one (by 0.061, p 0.016) and 13 is better in season two (by 0.075, p 0.035). Two seasons, two winners, in both directions.</p>
+
+<p>Two things survive the flip-flop. The first is reliability: the 17-variable model buys its second-season edge with a seed spread of 0.143 against 0.037 for the 13-variable one, which means a single lucky or unlucky initialization moves it more than the entire effect being argued over. The second is scale: whatever the count, every weather-fed variant beats persistence on the second season by between 0.674 and 0.924 megawatts. The variable count is a property of the season, not of the model; the weather pathway is the part that carries.</p>
+
+<figure class="fig">
+<p class="fig-finding">Each dot is one trained model: the proposed thirteen-variable version is lowest and tightest on the paper's season, and clearly not the lowest on the second.</p>
+<img src="../img/aw7_tiers_seeds.png" alt="Per-seed forecast errors for five model variants on two test seasons against weekly persistence" loading="lazy">
+<figcaption>What to look at: two panels, the paper's test season on the left and the extended summer season on the right. In each, five groups of eight dots show one trained model per dot, the black tick marks their averages, and the dashed grey line is weekly persistence. On the left the proposed model's dots cluster lowest and tightest, within 0.022 of their mean; on the right the proposed dots sit highest of the four weather variants, and the seventeen-variable group is both lower and far more scattered, spreading by 0.143. What it tells us: averages from few seeds hide rankings that more seeds and harder seasons flip. Averages can be argued with; a cloud of dots per group, shown honestly side by side, cannot be.</figcaption>
+</figure>
+
+<p>And then the comparison nobody wanted: the model one step before this one, the same architecture trained on simulated forecast weather but without the forecast-aware prior, scores 1.362 on the paper's season, statistically indistinguishable from the proposed 1.363 (a gap of 0.001, p 0.962), and 1.927 on the second season, better than the proposed by 0.102 with p 0.003. The forecast-aware prior, the piece of novelty I added in the last round, earns nothing measurable on either season. I will treat it as exactly what the numbers say it is: not harmful, not load-bearing.</p>
+
+<h2>What does the GPI-DSSM part contribute?</h2>
+
+<p>The old backbone came from published work, and since October I had shown that the weather pathway matters without ever asking whether the Transformer-plus-GRU encoder mattered at all. This December I ran the ablation: identical model, identical training, but the encoder's state fed to the correction network forced to zero, so the weather corrections can no longer see the compressed history. On the paper's season the backbone earns its keep plainly: removing it costs 0.177 megawatts, 1.363 becoming 1.540, p 0.030, and the full model wins on all 8 seeds (paired t p 1.7e-05). Strong evidence, on the season it was tuned for.</p>
+
+<p>The second season flips it. There the encoderless model scores 1.905 against the proposed model's 2.029, worse by 0.124 with the full model, not significant at p 0.150 but pointing the wrong way; with observed weather instead of forecasts the loss is significant, 0.207 at p 0.047; and the paired check is unanimous, 0 of 8 seeds favor the encoder (t p 9.5e-05). The training curves explain the flip: the proposed model picks its best weights at the first epoch on all eight seeds, while the encoderless version settles between epochs 2 and 7. After epoch one the encoder keeps learning, and what it learns is the old station's level and its pre-pandemic rhythms, precisely the habits a post-lockdown season punishes.</p>
+
+<figure class="fig">
+<p class="fig-finding">With the backbone the model is better on the season it memorized and worse on the season it did not: the dumbbells point opposite ways.</p>
+<img src="../img/aw7_no_encoder.png" alt="Paired comparison of forecast error with and without the encoder on two test seasons" loading="lazy">
+<figcaption>What to look at: two clusters of paired dots, the paper's test season on the left, the extended season on the right. Each grey connector joins one seed of the full model (blue, with encoder) to the same seed without it (orange). On the left the blue dots sit below the orange ones: the encoder helps, on average by 0.177 megawatts. On the right every connector runs the other way: the orange dots are lower, by 0.124 on average. What it tells us: the inherited backbone is a fair-weather friend. It adds real skill when the test looks like the training world and negative skill when the world has shifted, while the anchor-and-correction machinery built around it keeps working in both. For the paper, that moves the novelty claim onto the framing and puts regularizing the encoder at the top of the fix list.</figcaption>
+</figure>
+
+<h2>A significance test for every rung of the ladder</h2>
+
+<p>October's note showed the development path as a staircase of good ideas. Now every step has a p-value, and the staircase has fewer steps than I claimed. Start: the original framing, predicting absolute levels with no weather, errs at 4.162, worse than persistence by 2.706 (p 6.1e-13). First rung, the very first weather iteration: adding thirteen history-weather variables as inputs moves it to 4.880, a step backward of 0.718 with Holm p 2.9e-04, significantly worse. That iteration's own test (7150 origins that cannot be paired with the later rounds) tells the story in full: persistence 1.779, no-weather 4.643, the original two weather inputs 5.239, thirteen inputs 6.065; more weather, worse. The best CISP-weighted arm lands at 4.517, better than the original inputs by 0.722 (p 5.6e-05) but not significantly better than no weather at all (p 0.218). The weights limited the damage; that is all they ever did, and I said as much in October.</p>
+
+<p>Second rung: stop predicting the level, anchor on last week and learn only the change. The error falls to 1.685, a gain of 3.195 megawatts with Holm p 2.6e-12, by far the largest step in the whole project, purchased by removing a job rather than adding any information. Third and fourth: giving the model the forecast week's weather (1.554, down 0.131) and rebuilding it so the correction is exactly zero when the weather repeats (1.470, down 0.084). Both are ideas I still believe in, and the forecast-weather column cannot separate either from noise (Holm p 0.696 for both). Fifth: training the way it will deploy, with fresh simulated forecast errors in every batch, 1.362, down 0.108, Holm p 8.3e-11, significant. Sixth: the forecast-aware prior itself, up 0.001, Holm p 0.962. The whole ladder, first framing to final model: 3.517 megawatts, p 1.4e-14. Two rungs did the moving, three are statistically indistinguishable from standing still, and one walked backwards on purpose.</p>
+
+<figure class="fig">
+<p class="fig-finding">Of six design steps, only two carry a significant gain; the first weather attempt is significantly worse, and the newest idea is a rounding error.</p>
+<img src="../img/aw7_dev_path.png" alt="Line chart of forecast error at each design step with significance of each change" loading="lazy">
+<figcaption>What to look at: each design step from the original absolute-levels model (left) to the proposed correction model (right), with each dot one eight- or three-seed mean and the gaps between them labelled with the change and its Holm-adjusted p-value. Green segments are significant gains, the red one is significant damage, grey segments are noise; the dotted line is weekly persistence at 1.456. The vertical axis starts at 1.0 megawatts, which flattens nothing about the ordering. What it tells us: the two moves that carry this project are admitting the model should not predict the level (down 3.195) and training it on believable forecasts (down 0.108). The fancy prior added nothing, and the honest plot says so on its face.</figcaption>
+</figure>
+
+<h2>Trust checks, and what goes into the paper</h2>
+
+<p>Before trusting any new number, I re-checked the old ones. The new scoring code re-ran 18 stored checkpoints from the earlier rounds on the same test; the raw predictions wiggled at most 0.6668 megawatts on one unlucky run, and every published error reproduced identically to four decimal places. Nothing in the earlier notes has to be retracted because of the tooling. As for the comparison the write-up is built around: on the identical 7,413 origins of the paper's test, the original model scored 4.718 megawatts (root-mean-square 6.006, bias +3.161, and 9.53 on hot steps) where the new model reaches 1.363 (2.337, +0.441, 2.44). That is 71.1 percent error reduction with p 6.5e-16, and the model goes from under-performing weekly persistence on all seven lead days to beating it on all seven.</p>
+
+<p>So here is what I am carrying into the paper, in the order I will write it. The reframe, anchor on last week and predict the correction given the forecast weather, cuts the original model's error by 71.1 percent on the original test, and every step of it is now tested. The edge over persistence, the claim the published version could not support, becomes real on a second season with summer and Christmas in it, and it is largest exactly where the design says it must be: hot summer afternoons. And the weaknesses go into the paper too, numbered: the encoder overfits its state across a regime shift and turns from asset to anchor between seasons; the forecast-aware prior is decoration; and the best number of weather variables depends on which season you ask. The fixes are already specced: regularize the encoder or retrain it as weeks arrive, and stop arguing about variable counts in single seasons.</p>
+
+<p>October learned what to ask. November got an answer. December asked whether the answer was luck, and found that some of it was. Three rungs of my proud little ladder are noise, the piece I called novel earns nothing, and the backbone I inherited turns against the model when the world moves on. What survives all of that is the part built from admitting what the model cannot know: the level of next week. Copy what you can trust, correct only what has changed, and never again publish a ladder you have not tested, rung by rung.</p>
+
+<nav class="post-nav"><a class="post-nav__prev" href="correcting-last-week.html">&lsaquo; Correcting last week instead of guessing the level</a>
+<a class="post-nav__home" href="index.html">This sub-project</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>
