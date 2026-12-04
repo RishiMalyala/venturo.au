@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediction intervals for substation demand · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md;Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/table_test_metrics.csv;Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/EnCQR_MC_Forecast_vs_Actual_v3.csv;Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/MQ_MCScaledCal_Forecast_vs_Actual.csv">
+<link rel="stylesheet" href="../../css/style.css">
+<meta name="description" content="A forecast that says &quot;next Tuesday at 6 pm the substation will carry 38.2 megawatts&quot; is only half a forecast. The grid operator who reads it needs the…">
+<link rel="canonical" href="https://venturo.au/research/demand-prediction-intervals/">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Prediction intervals for substation demand · Doctoral Research Notes &amp; Projects · Venturo">
+<meta property="og:description" content="A forecast that says &quot;next Tuesday at 6 pm the substation will carry 38.2 megawatts&quot; is only half a forecast. The grid operator who reads it needs the…">
+<meta property="og:url" content="https://venturo.au/research/demand-prediction-intervals/">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+<script data-goatcounter="https://venturo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-58J52PVQ');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-58J52PVQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <span>Prediction intervals for substation demand</span></nav>
+<p class="note-date">Last updated 4 December 2026 &middot; Sub-project</p>
+
+<h1>Prediction intervals for substation demand</h1>
+
+<p>A forecast that says "next Tuesday at 6 pm the substation will carry 38.2 megawatts" is only half a forecast. The grid operator who reads it needs the other half: how wrong am I allowed to be, and how often will I actually be that wrong? This sub-project is the long, instructive fight to answer that question honestly on one substation's demand, and it is where I learned that uncertainty is harder to get right than the point forecast itself. The endpoint, reached on 18 October 2026, was a 95 percent prediction interval that hits its target (94.91 percent coverage on test data), is honest on both sides at once, and is comfortably narrow: an average band of 4.7972 megawatts with the forecast sitting symmetrically inside it. Getting there meant walking straight through the two classic ways people fool themselves with uncertainty bands, and writing down both failures in detail before fixing them.</p>
+
+<h2>Why a number is not enough</h2>
+
+<p>The subject is the City Central 132/11kV zone substation: a single feed whose demand, logged every fifteen minutes, swings between quiet weekend nights around 20 megawatts and hot weekday evenings near 60. A week is the planning horizon that matters, because that is how maintenance crews, reserve procurement and network alerts are organised. A week is also 672 separate fifteen-minute predictions, and a band has to be credible at every one of them, at night and at noon, in winter and in a heatwave.</p>
+
+<p>What makes the problem interesting rather than routine is that the size of the honest error is not constant. On a quiet week a good model is nearly exact, and a band several megawatts wide is useless padding. On the week a lockdown starts or a heatwave breaks, the error can be five times larger, and a band pinned to the quiet-week size becomes a lie. A useful interval must be wide exactly when the world is unpredictable and narrow otherwise, and whatever width it chooses has to be true as a frequency: say 95 percent, and 95 out of 100 weeks must land inside.</p>
+
+<h2>The data, and the split I refused to fake</h2>
+
+<p>Inputs are the substation's own megawatt history and two weather channels, temperature and relative humidity resampled onto the fifteen-minute clock, each mirrored with a copy from a year earlier, six channels in all. A fourteen-day window feeds the model and the output is the next 672 steps. That assembly produced a 226,325-sequence dataset split chronologically into 181,060 training, 22,632 calibration and 22,633 test sequences.</p>
+
+<p>The calibration third is the decision I would defend hardest in a paper. Most tutorials fit the forecast, then tune its uncertainty on the test set itself, which is tuning on the answer. Here the calibration data sits between training and test in time: the model never sees it, and the test set never touches the band construction. Every coverage number below was measured on data that had no vote in how wide the band was. That one design choice is the reason the final 94.91 is worth anything.</p>
+
+<h2>First bands: an honest spread, or an honest-looking one</h2>
+
+<p>The earliest tool was dropout, the regularisation trick that randomly mutes part of a neural network during training. Run the same trained network two thousand six hundred and eighty eight times with the muting left switched on at prediction time and you get a cloud of plausible futures; its middle five and ninety-five percent bounds are a free uncertainty band. The sweep over sample counts from 1 to 2688 taught me the cloud stabilises quickly, but also what the cloud really measures: how wobbly the network is, not how wrong the world will make it.</p>
+
+<p>The next two iterations, documented in the notes below, moved from that post-hoc cloud to explicit quantile heads, three models first and then one shared network predicting a median plus a lower and upper edge that are forced not to cross. The band plots from that era are the most useful pictures in this whole project precisely because they are so bad.</p>
+
+<figure class="fig">
+<p class="fig-finding">An early calibrated band that never misses because it is absurdly wide, with the lower edge pinned at zero for the whole week.</p>
+<img src="../img/encqr_mc_v3_band.png" alt="Week of demand with a hugely wide shaded band whose lower edge sits flat at zero megawatts" loading="lazy">
+<figcaption>What to look at: the dashed forecast and the solid actual line for the week of 2019-02-01, and the shaded ninety-five percent band swallowing them both. The lower edge is flat at zero megawatts, the bottom of the scale, at every one of the 672 steps. What it tells us: this band has perfect coverage and zero information. Calibration procedures of this era widened the band until the numbers said 95 percent and stopped asking whether the width was sane. A band from zero to nearly twice the real load cannot guide a single operational decision. Every later iteration in this sub-project is an attempt to keep the honesty of this picture while throwing away its cowardice.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The variant that scaled the band by the network's own wobble: slightly more shape, still collapsing to zero at night.</p>
+<img src="../img/encqr_mq_mcscaledcal.png" alt="Week of demand with a wide band that narrows during the day but still touches zero overnight" loading="lazy">
+<figcaption>What to look at: the same week and the same three lines, but now the band breathes a little, tightening on weekday hours and ballooning overnight, where its lower edge again falls onto zero for long stretches. What it tells us: scaling the band by the Monte Carlo spread is a real idea, the width should follow unpredictability, and overnight really is when the model is least sure. But the uncertainty being tracked is the network's own jitter, and the floor of the scale is doing the work the lower edge should do. It narrows where the errors were never the problem and pads where the calibration, not the dropout cloud, had already papered over the truth.</figcaption>
+</figure>
+
+<h2>The machinery that finally made the band mean something</h2>
+
+<p>The method that worked, kept in the notes as Advanced MC-EnCQR, stacks four ideas, each added because a specific failure demanded it. First, a bootstrap ensemble: four copies of the network trained on resampled versions of the training data, one per GPU, so that disagreement between members measures uncertainty about the model itself, not just internal jitter. Second, Monte Carlo dropout on top of that, each member contributing 32 noisy draws, so both flavours of uncertainty are pooled. Third, the anchor: the final model stopped forecasting raw megawatts and forecasts the ratio of each future step to the same step one week earlier, a target that survives a decade of drifting demand levels. Fourth, split conformal calibration in that log-ratio space: on the untouched calibration split, measure how far reality strayed from the band's edges, take the 95 percent quantile of that straying, and add it to both edges as a multiplicative correction, estimated separately for each of the four night-and-day regimes rather than globally.</p>
+
+<figure class="fig">
+<p class="fig-finding">The full pipeline: level-free inputs, a weekly anchor, an ensemble with dropout, and a conformal correction fitted once on untouched calibration data.</p>
+<img src="../img/mgci_method_pipeline.png" alt="Eight-box pipeline diagram from level-free inputs through ensemble and conformal calibration to the final interval" loading="lazy">
+<figcaption>What to look at: the eight boxes left to right, from level-free input construction and the sequence-to-sequence core, through the weekly-anchored quantile heads, the bootstrap ensemble crossed with Monte Carlo dropout, the recent-level shift, and the regime-aware split calibration, to the output interval that splits back into megawatts. What it tells us: no single box is clever; the honesty comes from the order. Uncertainty is gathered from two different sources before calibration, the target is anchored so old trends cannot leak into the band, and the width itself is not chosen by the model but measured once on data with no other role. If a reviewer asks where the 95 percent promise lives, the answer is the last two boxes, and the figure shows they are separate machinery from the forecast itself.</figcaption>
+</figure>
+
+<h2>The fortnight the band broke</h2>
+
+<p>October 2026 is the part of this project I teach from. A reworked model with a proper decoder and two extra weather channels had just halved and then some the point error, average error falling from 3.33 to 0.80 megawatts, and its headline coverage looked nearly respectable at 83.45 percent against the 95 percent target. It was actually a catastrophe, because the miss was one-sided: 16.53 percent of test points fell below the lower edge while 0.02 percent rose above the upper one. The band leaked entirely through the floor.</p>
+
+<p>The diagnosis was a collision between the calibration window and history. The calibration months averaged 39.3 megawatts of demand and ended exactly when the pandemic began; the test window sat entirely inside the suppressed-demand period, averaging 33.9 megawatts with a standard deviation of 9.5 against calibration's 15.5. The model overshot reality on 72.3 percent of calibration points but on 92.1 percent of test points, so the one number the conformal step learned from, the correction needed below the band, was sized for a world that had already ended. The lower quantile came out at 16.16 against an upper of 2.19, an asymmetry of 7.4 times that was a true statistic of a dead regime.</p>
+
+<p>Every fix that made coverage rise made it honest in the wrong direction. Forcing a floor on the width pushed test coverage from 83.45 to 98.30 percent and looked like success, but it produced the visual bug I still remember opening: every night, the lower band lay flat at 21.1 megawatts, the smallest reading in the scaled range, because the clip was doing the conformal step's job. The root cause was a level bias of +5.4 megawatts on calibration and +6.6 on test, so in the flattest month of the year, April 2020, the forecast said 42.3 megawatts of evening demand where there was 30.9. A quick gradient-boosting side experiment on a level-free target, the log ratio of demand to the week before, scored 2.35 megawatts with symmetric tails of 8.7 and 9.3, proof that the target itself, not any ensemble trick, was what the band needed.</p>
+
+<p>The final missing piece was embarrassing rather than deep. Every version then indexing by row position assumed a perfect fifteen-minute grid, but the file itself skips readings, so seven days back had quietly become seven days plus a few rows, and 66.9 percent of the weekly anchors in the test set were anchored to the wrong week. Rebuilding a regular grid, interpolating 412 short gaps and marking 2319 longer outage stretches, repaired the anchor; the naive copy-last-week error fell from 2.40 to 1.14 megawatts the moment the rows lined up.</p>
+
+<h2>What fixed it, in three moves</h2>
+
+<p>Move one was the anchor itself: forecast the ratio to last week and rebuild the megawatt band multiplicatively. On 17 October 2026 the weekly-anchored model killed the flat shelf outright, coverage 93.66 percent at a width of 9.57 megawatts, with the forecast sitting 5.15 megawatts above the lower edge and 4.43 below the upper one. Move two was a fairer court: the old test block was a single late stretch, so calibration and test were rebuilt as alternating fourteen-day blocks with purges, 10752 calibration and 10191 test origins, which exposed honest over-coverage of 98.02 percent at width 6.66. The band was now safe but padded.</p>
+
+<p>Move three was the one that had teeth. Four weeks in the calibration split were regime breaks, the weeks a stay-at-home order started or ended, and the interval model cannot be asked to cover a step change that no band width would honestly cover without smearing itself across every normal week. Masking those 1344 calibration origins, using nothing but public dates, let the quantile be estimated on weeks that resemble the weeks it will guard. The numbers on 18 October 2026: test coverage 94.91 percent, tails 2.31 below and 2.77 above, the forecast 2.37 megawatts off the lower edge and 2.43 off the upper, 2 percent apart, and mean width down from 6.66 to 4.80 megawatts. The reference week's window covered at 99.55 percent with width 7.71, against 10.4 the day before, 15.0 a week before that, and 22.4 at the start of the fortnight. The final confirmation run was CPU-only, twenty-seven seconds, 0.12 SU. A day of argument had become a rerun.</p>
+
+<h2>The final numbers, against the methods they replaced</h2>
+
+<p>The paper metrics table scores the finished model against the baselines a reviewer would demand. The original Monte-Carlo dropout baseline, the cloud of network wobble, covered only 78.0230 percent while wearing a 14.9274-megawatt band, the worst of both worlds, and its point error was 4.8772 megawatts. Wrapping that old forecast in plain split conformal buys coverage, 92.5978 percent, but at a comical width of 23.75 megawatts, because conformal can only widen a band whose centre is wrong. Copy-last-week with its own conformal band reaches 92.4717 at width 9.9697. Advanced MC-EnCQR scores 94.9138 percent coverage at 4.7972 megawatts wide, a Winkler interval score of 8.2621 against 26.4096 for the naive band, with a point error of 0.9926 megawatts where weekly persistence needs 2.1140.</p>
+
+<figure class="fig">
+<p class="fig-finding">Four headline bars, four methods: only the advanced model is simultaneously covered, narrow, accurate and cheap in interval score.</p>
+<img src="../img/mgci_headline_metrics.png" alt="Four panels of bars comparing naive, dropout baseline, dropout with conformal, and the advanced model" loading="lazy">
+<figcaption>What to look at: the four panels, coverage, mean width, point error and interval score, for weekly persistence with its conformal band, the dropout baseline, the baseline widened by plain conformal, and Advanced MC-EnCQR. What it tells us: each panel disqualifies one previous attempt. The baseline fails coverage; conformal-wrapped baseline fails width, error and score alike; persistence is respectable but nearly twice as wide and twice as wrong. The advanced model's bars are the only ones that clear 95 percent, stay under 5 megawatts, and take the best score at once. This is the figure I would put on slide one of a defense.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">Coverage versus width: the design's whole history as a scatter, with the final model alone in the useful corner.</p>
+<img src="../img/mgci_coverage_width_score.png" alt="Scatter of coverage against mean width for every design step with interval scores as bars" loading="lazy">
+<figcaption>What to look at: panel one plots every design step as a point with coverage rising and mean width shrinking toward the ideal corner, ablations as small squares; panel two ranks the same designs by interval score, the single number that punishes both misses and padding. What it tells us: the two failure modes of this project live on different axes. Over-covered padded designs sit high but far right, under-covered optimistic ones sit low, and there is only one occupant of the top-left region. The score bars make the margin quantitative rather than visual: the final model roughly thirds the interval score of anything before it, which is the honest way to say the band got both safer and smaller at the same time.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">How the band behaves day by day of the week ahead, against persistence and the two older baselines.</p>
+<img src="../img/mgci_horizon_profile.png" alt="Three panels showing error, coverage and band width as a function of how many hours ahead the forecast reaches" loading="lazy">
+<figcaption>What to look at: three panels against hours-ahead, the point error, the achieved coverage and the band width, for the four compared methods. What it tells us: a weekly interval is really seven daily promises, and this shows them being kept or broken one by one. Error and width both grow smoothly with the horizon for the advanced model, which is exactly what a multiplicative band anchored on last week should do; coverage holds near target across the whole week instead of decaying by day five, the usual failure of bands calibrated only on near-term errors. Persistence by contrast starts wide and stays wide, paying for insurance it never claims.</figcaption>
+</figure>
+
+<h2>What each part earned</h2>
+
+<p>The ablation ladder is cumulative and reads like the fortnight itself. Quantile heads alone, no conformal, cover 70.9634 percent at 2.3871 megawatts, optimistic and thin. Adding plain split conformal gets 98.2152 at 6.7553, safe and padded. Adding the recent-level shift barely moves coverage, 98.0209 at 6.6564, but sharpens the point error. Adding the regime-aware calibration on masked weeks lands the final 94.9138 at 4.7972, the only rung that is calibrated rather than merely covered. Two side doors complete the story: strip the quantile heads and coverage slips to 94.0593 with a worse score, 9.1478 against 8.2621, and reduce the ensemble to a single member and the width swells to 5.0391 with the score at 10.3329, so the bootstrap diversity is doing real work even when the single member's point error, 1.1271, looks decent.</p>
+
+<figure class="fig">
+<p class="fig-finding">Each rung of the design ladder, measured on coverage, width, tail balance and score at once.</p>
+<img src="../img/mgci_ablation_ladder.png" alt="Two by two grid of bar charts comparing the cumulative design steps on four metrics" loading="lazy">
+<figcaption>What to look at: four panels, coverage, sharpness, the balance of misses below versus above the band, and interval score, with one bar per cumulative design step from bare quantile heads to the full model. What it tells us: the panels disagree with each other on purpose, and that is the argument. Conformal steps win the coverage panel but lose sharpness; only the final rung wins balance, the two tail bars nearly equal at 2.31 and 2.77, and takes the best score. Reading the four panels together is the difference between a model that passes one exam and a band you would operate a grid with.</figcaption>
+</figure>
+
+<h2>Timeline</h2>
+
+<ol class="timeline">
+<li><time datetime="2025-02">February 2025</time> The original multi-GPU demand model with Monte-Carlo dropout bands: sweep the sample count from 1 to 2688 and learn the cloud of network wobble converges fast, and measures the wrong thing.</li>
+<li><time datetime="2025-03">March 2025</time> Explicit bands: three separate quantile models, then one shared network with non-crossing lower and upper heads, the point forecast as median.</li>
+<li><time datetime="2026-07">July 2026</time> Per-horizon additive residual calibration verifies at about 94.99 percent, and the first genuine split conformal step, quantiles fitted on a held calibration split, goes into the codebase.</li>
+<li><time datetime="2026-10-13">13 October 2026</time> Two ensemble jobs die at walltime, 73.4 SU at half an hour and 146.08 SU at an hour, and the notes write down the honest budget: about fifteen minutes an epoch on four GPUs, three epochs, plus sampling.</li>
+<li><time datetime="2026-10-16">16 October 2026</time> A real decoder with cloud and wind channels drops point error from 3.33 to 0.80 megawatts, and the coverage autopsy finds the one-sided collapse: 83.45 headline, 16.53 percent below the floor, calibration learning a dead regime.</li>
+<li><time datetime="2026-10-17">17 October 2026</time> The width floor cures coverage to 98.30 and creates the flat midnight shelf at 21.1 megawatts; the level bias, +5.4 calibration and +6.6 test, is named; a level-free proxy scores 2.35 with symmetric tails; the nightly iteration loop starts at 18:11.</li>
+<li><time datetime="2026-10-18">18 October 2026</time> The anchor to last week, the row-alignment repair that fixes 66.9 percent of drifted anchors, interleaved calibration and test blocks, and the regime-break mask; at 20:50 the loop declares success: 94.91 percent, tails 2.31 and 2.77, width 4.80 megawatts.</li>
+<li><time datetime="2026-10-19">19 October 2026</time> The paper-figure rebuild reproduces 94.91 and 4.7972 from scratch and adds the naive and baseline comparisons, turning a fortnight of notebooks into a defensible table.</li>
+</ol>
+
+<h2>What still bothers me</h2>
+
+<p>Three things, written here so the next session starts honest. First, coverage is pooled by lead slot rather than clock hour, so the achieved band is slightly optimistic at some times of day and conservative at others; a per-hour correction is tempting but risks re-introducing the small-sample noise the split exists to avoid. Second, the masked regime weeks, the ones where an order changed mid-week, cover at only 50.3 percent, with 29.8 below and 19.9 above: the band is valid for normal weeks and openly admits it does not predict step changes. Third, the reference week used in every illustration, the first week of February 2019, lives inside the training data, so its eye-catching windows, coverage 99.55, width 7.71, are a demo, not a result; the test numbers above are the ones to quote.</p>
+
+<h2>Notes in this sub-project</h2>
+<ul class="post-list">
+<li><span class="note-date">February 2025</span> <a href="forecasting-a-city-substation.html">Forecasting a city substation a week ahead</a> &middot; the first model, the data, and why a week is the horizon that matters.</li>
+<li><span class="note-date">March 2025</span> <a href="three-quantile-models.html">Three models for one band</a> &middot; why drawing lower, middle and upper edges from one network beat drawing them from three.</li>
+<li><span class="note-date">July 2026</span> <a href="mc-dropout-bands.html">Uncertainty bands and the calibration idea</a> &middot; dropout clouds, residual calibration, and the promise a 95 percent band has to keep.</li>
+<li><span class="note-date">October 2026</span> <a href="bands-go-wrong-on-one-side.html">When the band goes wrong on one side</a> &middot; the 83.45 percent headline, the 16.53 percent leak through the floor, and the pandemic regime shift behind it.</li>
+<li><span class="note-date">October 2026</span> <a href="calibrating-the-95-percent-band.html">Calibrating the 95 percent band</a> &middot; the anchor, the alignment bug, the interleaved blocks and the mask, hour by hour through the fortnight.</li>
+<li><span class="note-date">October 2026</span> <a href="what-the-data-taught-me.html">What the data taught me</a> &middot; the lessons worth carrying into every later project: split honestly, anchor the level, distrust a number that only fails one way.</li>
+</ul>
+
+<nav class="other-subprojects">
+<h2>Other sub-projects</h2>
+<ul>
+<li><a href="../building-pv-forecasting/index.html">Building-level solar PV forecasting</a> &middot; rooftop photovoltaics, campus roofs on one axis, bands that respect the clock.</li>
+<li><a href="../gpi-dssm-history-length/index.html">How much history does GPI-DSSM need?</a> &middot; the sequence-length sweep: seven days beat six weeks, and a baseline beat them all.</li>
+<li><a href="../gpi-dssm-adv-weather/index.html">GPI-DSSM-Adv Weather: weather-aware GPI-DSSM</a> &middot; more weather variables, the CISP prior, and correcting last week instead of forecasting levels.</li>
+<li><a href="../awe-rap/index.html">AWE-RAP: analog retrieval forecaster</a> &middot; the new model family: analog days, learned weather transfer, an error memory.</li>
+</ul>
+</nav>
+
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala &middot; Venturo</footer>
+</body>
+</html>

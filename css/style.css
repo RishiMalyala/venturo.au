@@ -569,3 +569,71 @@ ol.toc { list-style: none; margin: 0; padding: 0; }
   .contact-form { max-width: none; }
   .contact-form button { width: 100%; }
 }
+
+/* ---------- Doctoral Research Notes & Projects (v4) ---------- */
+
+.subproject-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 32px 0 8px;
+}
+@media (min-width: 48em) { .subproject-grid { grid-template-columns: repeat(2, 1fr); } }
+
+a.subproject-card {
+  display: block;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #F6F6F6;
+  padding: 20px 22px;
+  color: var(--ink);
+}
+a.subproject-card:hover { text-decoration: none; border-color: var(--meta); }
+.subproject-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--ink); }
+.subproject-card:hover h2 { color: var(--link); }
+.subproject-card__summary { margin: 0; font-size: 15px; color: var(--meta); }
+.subproject-card__meta { margin: 10px 0 0; font-size: 13px; color: var(--meta); }
+
+.breadcrumb { font-size: 14px; color: var(--meta); margin: 0 0 18px; }
+.breadcrumb a { color: var(--meta); }
+.breadcrumb a:hover { color: var(--link); }
+
+.post-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  margin-top: 40px;
+  padding-top: 16px;
+  font-size: 15px;
+}
+.post-nav .post-nav__home { color: var(--meta); }
+
+ol.timeline { list-style: none; margin: 28px 0; padding: 0 0 0 20px; border-left: 2px solid var(--rule); }
+ol.timeline li { margin: 0 0 22px; padding-left: 8px; font-size: 16px; }
+ol.timeline li:last-child { margin-bottom: 0; }
+ol.timeline time {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+
+.other-subprojects {
+  border-top: 1px solid var(--rule);
+  margin-top: 48px;
+  padding-top: 20px;
+}
+.other-subprojects ul { list-style: none; margin: 12px 0 0; padding: 0; }
+.other-subprojects li { margin: 0 0 8px; }
+
+section.home-projects { border-top: 1px solid var(--rule); margin-top: 8px; padding: 32px 0 0; }
+.home-projects h2 { font-size: 22px; margin: 0 0 8px; }
+.home-projects ul { list-style: none; margin: 0; padding: 0; }
+.home-projects li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.home-projects li a { font-weight: 700; color: var(--ink); }
+.home-projects li a:hover { color: var(--link); text-decoration: none; }
+.home-projects p { margin: 2px 0 0; font-size: 15px; color: var(--meta); }

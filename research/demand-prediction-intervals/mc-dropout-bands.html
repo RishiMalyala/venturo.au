@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncertainty bands and the calibration idea · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-07">
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../../css/style.css">
+<meta name="description" content="Returning to the substation demand problem with better infrastructure, the question for this stretch was simple to say: when I draw a 95 percent band…">
+<link rel="canonical" href="https://venturo.au/research/demand-prediction-intervals/mc-dropout-bands.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Uncertainty bands and the calibration idea · Doctoral Research Notes &amp; Projects · Venturo">
+<meta property="og:description" content="Returning to the substation demand problem with better infrastructure, the question for this stretch was simple to say: when I draw a 95 percent band…">
+<meta property="og:url" content="https://venturo.au/research/demand-prediction-intervals/mc-dropout-bands.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+<script data-goatcounter="https://venturo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-58J52PVQ');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-58J52PVQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">Prediction intervals for substation demand</a> &rsaquo; <span>Uncertainty bands and the calibration idea</span></nav>
+<p class="note-date">July 2026 · Research note</p>
+<h1>Uncertainty bands and the calibration idea</h1>
+
+<p>Returning to the substation demand problem with better infrastructure, the question for this stretch was simple to say: when I draw a 95 percent band around a week-ahead forecast, does the actual load land inside it 95 times in 100? Not 99, not 80, but 95. A band that does that is called calibrated, and calibration, not raw accuracy, turned out to be where the real work lived.</p>
+
+<p>I started by taking the Monte-Carlo dropout idea as far as it goes. With dropout left switched on at prediction time, each forward pass through the network drops a different random set of connections, so the same week gets a fan of slightly different forecasts. Running more passes should steady the estimate of the band's position, so I pushed the sample count up a ladder (tens, then hundreds, then 2688 passes) and overlaid the resulting bands on one plot. The picture told me the sampling was not the bottleneck: past a few hundred passes the band essentially stops moving. The width it settles on is whatever the network's own randomness believes, and nothing yet checked that belief.</p>
+
+<figure class="fig">
+<p class="fig-finding">More sampling steadies the band, then stops mattering: the width it settles on is still just an opinion.</p>
+<img src="../img/amc_band_plot.png" alt="Forecast bands from many Monte-Carlo dropout passes overlaid on the demand curve" loading="lazy">
+<figcaption>What to look at: a forecast week where bands built from ever larger numbers of dropout passes are drawn on top of each other, with the actual load trace beside them. The early bands jitter; the later ones pile up into a single stable shade. What it tells us: the sampling is converged, so the remaining doubt is not about how many passes I ran. It is about the number itself. The width is what the network's randomness believes, and no measurement has yet checked whether the belief is right.</figcaption>
+</figure>
+
+<h2>Coverage, measured</h2>
+
+<p>So I started measuring. Coverage is the fraction of held-out steps that land inside the band, and it converts vague talk of confidence into a number you can fail by. The first fix is crude and surprisingly effective: additive calibration. Hold out a stretch of data the model never trained on, lay its bands against the truth, and ask: how much would I have had to widen every band for coverage to have hit the target? Add that much, refit, and report the coverage. On the demand data this brought the calibration set to 94.99 against the 95 percent target, and a cleaner version built the widening per forecast slot (the band for the 4th hour of tomorrow is widened by what the model got wrong on the 4th hour, not by its average sins), reaching 95.00 on the calibration set.</p>
+
+<p>The cleaner version is conformalised quantile regression, and the idea deserves a plain sentence. Take the held-out weeks and for each step compute a single number: how far outside the drawn band the truth actually sat, zero if inside, the overshoot otherwise. These are the conformity scores: the band's personal record of its own wrongness. Now line the scores up and find the value that 95 percent of them do not exceed. Widen every future band by exactly that much and, if the coming weeks resemble the calibration weeks, coverage is 95 not by hope but by counting. The assumption, that the future is exchangeable with the calibration period, is where all the interesting failures later crept in.</p>
+
+<p>Around the same time I moved from one model to an ensemble of 4: four independently trained copies of GPI-DSSM, each on a different resample of the training weeks, one per GPU, each also sampled many times with dropout. The ensemble median is the forecast; the disagreement between members is a second source of uncertainty on top of the dropout fan. It felt like progress. Two different kinds of spread, model-to-model disagreement and within-model sampling noise, were now mixed into one band, and I had not yet separated how much each one actually contributed to covering the truth.</p>
+
+<figure class="fig">
+<p class="fig-finding">The four members agree on the rhythm of the week and disagree hardest at the peaks.</p>
+<img src="../img/mg_ensemble_members.png" alt="Four independently trained ensemble members forecasting the same week" loading="lazy">
+<figcaption>What to look at: the four ensemble members' forecast curves drawn together over the same week, in megawatts, with the measured load under them. On the overnight trough and the ordinary weekday shape the lines lie almost on top of each other; where demand climbs to its peaks the lines fan out. What it tells us: the models learned the same habit and disagree exactly where the world is least predictable. That is useful signal, but it is also two different kinds of spread, different training sets and different dropout passes, blended into one number nobody has separated yet.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">Growing the ensemble pays quickly and then stops paying: the money was better spent elsewhere.</p>
+<img src="../img/mg_ensemble_size.png" alt="Forecast quality as the ensemble grows from one model to several" loading="lazy">
+<figcaption>What to look at: error and band quality plotted against the number of models in the ensemble, a curve that improves steeply at first and then flattens out into a plateau. Adding members buys real gains early and almost nothing after that. What it tells us: averaging more copies of the same idea buys diminishing returns, and my bandwidth was going elsewhere. The bottleneck was never how many models I averaged; it was that nobody had yet asked whether the averaged band told the truth on weeks nobody had seen.</figcaption>
+</figure>
+
+<p>The caveats I can already see in these numbers, reading them months later, are the honest spine of this whole project. A coverage figure measured on the same data used to fit the widening is a self-fulfilling prophecy: the calibration set always looks fine; that is what fitting a constant to it means. The real question was always going to be coverage on untouched test weeks, and on a different stretch of calendar, where the model's assumptions about what a normal week is can break. When I got there, the bands that were 95.00 on calibration fell hard. The counting argument behind conformal prediction guarantees the calibration number almost by construction; what it cannot guarantee is that next month behaves like the months you measured. That distinction, between a number that is true and a number that transfers, is the one this research kept teaching me.</p>
+
+<nav class="post-nav"><a class="post-nav__prev" href="three-quantile-models.html">&lsaquo; Three models for one band</a>
+<a class="post-nav__home" href="index.html">This sub-project</a>
+<a class="post-nav__next" href="what-the-data-taught-me.html">What the data taught me &rsaquo;</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

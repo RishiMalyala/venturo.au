@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibrating the 95 percent band · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-10">
+<meta name="sources" content="Multi_GPU_ConfidenceInterval/PROJECT_NOTES.md;Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/auto_loop/STATUS.md">
+<link rel="stylesheet" href="../../css/style.css">
+<meta name="description" content="This is the note where the band finally means what it says. The starting point was the one-sided failure from the previous note: coverage of 83 percent,…">
+<link rel="canonical" href="https://venturo.au/research/demand-prediction-intervals/calibrating-the-95-percent-band.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="Calibrating the 95 percent band · Doctoral Research Notes &amp; Projects · Venturo">
+<meta property="og:description" content="This is the note where the band finally means what it says. The starting point was the one-sided failure from the previous note: coverage of 83 percent,…">
+<meta property="og:url" content="https://venturo.au/research/demand-prediction-intervals/calibrating-the-95-percent-band.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+<script data-goatcounter="https://venturo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-58J52PVQ');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-58J52PVQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">Prediction intervals for substation demand</a> &rsaquo; <span>Calibrating the 95 percent band</span></nav>
+<p class="note-date">October 2026 · Research note</p>
+<h1>Calibrating the 95 percent band</h1>
+
+<p>This is the note where the band finally means what it says. The starting point was the one-sided failure from the previous note: coverage of 83 percent, all of it missing below. The diagnosis was a shifted error distribution between calibration and test weeks, and the fix came in three steps: measure the right quantity, split the calendar honestly, and then have the courage to exclude the weeks that do not belong.</p>
+
+<h2>Measure a ratio, not a distance</h2>
+
+<p>The first change: stop calibrating how far outside the band the truth lands in megawatts, and calibrate a ratio instead, how much the band needs to be multiplied, not added to. Demand at midnight and demand at six in the evening differ by a factor of several; an additive widening must serve both at once, which is how you get a twenty-megawatt shelf around a flat night. A multiplicative widening scales with the load, and the shelf simply evaporated: calibration coverage exactly 95.00 at width 10.79, test coverage 93.66 (misses split 1.60 below, 4.74 above) at width 9.57, from a model with test error 1.83 megawatts against persistence at 2.39.</p>
+
+<figure class="fig">
+<p class="fig-finding">The whole method in one picture: line up the band's past wrongs, take the ninety-fifth percentile, and that is the widening.</p>
+<img src="../img/mg_calibration_mechanism.png" alt="Distribution of conformity scores with the quantile that sets the widening marked" loading="lazy">
+<figcaption>What to look at: a histogram of the conformity scores, the record of how far the truth escaped the raw band on held-out weeks, with the chosen quantile marked and the band redrawn after being widened by it. A long tail of stubborn escapes is visible on one side. What it tells us: calibration is not a mysterious retraining; it is one count on a distribution of past failures. It also shows the method's soft spot plainly: if the tail was shaped by unusual weeks, the quantile inherits their shape, and the band will be sized for a world that may not return.</figcaption>
+</figure>
+
+<p>Then the data cleaning from the data note changed the ground under everything. On the reindexed table the model got strong, test error 0.95 megawatts, and the band started over-covering: 98.08 percent inside, with almost nothing escaping below (1.85 below, 0.06 above) at width 7.45. The problem had flipped. Over-coverage is not safety; it is a band too wide to act on that still flatters itself as conservative.</p>
+
+<h2>Splitting the calendar honestly</h2>
+
+<p>The reason for the flip sat in the split. Calibration and test had been adjacent stretches of calendar, and the test block now contained the pandemic weeks. So I rebuilt the evaluation properly: alternating blocks, fourteen days at a time with a purge week between train and calibration, giving 10752 calibration origins and 10191 test origins interleaved through the same period. Coverage came out 98.02 at width 6.66, from a model with error 0.99 against persistence's 2.11. Still too much width bought for five excess points of coverage.</p>
+
+<p>Looking week by week explained it in one line: 92 percent of the lower-side exceedances came from a single calibration block, the week of 20 June 2021: the week New South Wales went into its hardest lockdown. The conformal widening was being set by pandemic behaviour in order to cover ordinary behaviour the rest of the time. And that, I realised, was not a bug to be smoothed away but the truth about the problem: a week in which a lockdown starts or ends is drawn from a different distribution, and no quantile of ordinary weeks should be expected to cover it.</p>
+
+<h2>Admitting which weeks the band speaks for</h2>
+
+<p>The final version masks the regime-break weeks from the quantile fit only: origins whose window crosses one of the four NSW stay-at-home boundary dates, 23 March 2020, 15 May 2020, 26 June 2021, 11 October 2021. Those origins are excluded from choosing the widening; they are never removed from the model's training, and every one of them is still scored. In numbers: 1344 of the 10752 calibration origins masked, none of the 10191 test origins touched. Calibration coverage 95.00 at width 4.74, split 2.33 below and 2.40 above the prediction. Test coverage 94.91, split 2.31 below and 2.77 above, and the band became genuinely symmetric: 2.37 megawatts of headroom below the prediction against 2.43 above, barely 2 percent apart, at test width 4.80.</p>
+
+<figure class="fig">
+<p class="fig-finding">Masking the regime-break weeks halves the band and keeps the coverage.</p>
+<img src="../img/Fig15_regime_break_calibration.png" alt="Coverage and band width before and after masking lockdown weeks" loading="lazy">
+<figcaption>What to look at: the band drawn before and after the lockdown weeks were masked from the widening fit, with coverage and width reported for each. Before, a single extraordinary week forces a wide, lopsided interval stretched toward its extremes; after, the band closes in to roughly half the width while coverage on ordinary weeks holds at the promised level. What it tells us: excluding a handful of weeks from the measurement, never from the training, bought both honesty and sharpness at once. The band now states its jurisdiction out loud: ordinary weeks only.</figcaption>
+</figure>
+
+<p>On full weekly windows the picture is 99.55 coverage at width 7.71. The widths before this line of work ran 10.4, 15.0 and 22.4, so a band that is now usable was, six weeks earlier, a shrug. The honesty clause is printed with it: on the masked lockdown weeks themselves, coverage is 50.3 (29.8 below, 19.9 above). The band is valid for normal weeks. It does not cover a week in which a lockdown begins or ends. That sentence goes in the paper, not the footnote.</p>
+
+<figure class="fig">
+<p class="fig-finding">Sweep every promised coverage level and the calibrated band tracks the diagonal where the old one sagged.</p>
+<img src="../img/Fig07_reliability_diagram.png" alt="Reliability diagram comparing promised and measured coverage across levels" loading="lazy">
+<figcaption>What to look at: a square plot where the horizontal axis is the coverage a band promises and the vertical axis is the coverage it actually delivers, the perfect answer being the diagonal from corner to corner. The calibrated curve lies near that line; over-confident versions sag below it. What it tells us: calibration is not a single lucky number at one level, it is a behaviour across all of them. A band that hits its target at ninety-five while tracking the diagonal at every level is doing something structural, not something fitted to one headline.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The calibrated band against the raw dropout spread, on actual test weeks.</p>
+<img src="../img/Fig05_main_vs_MCdropout_test_windows.png" alt="Forecast, calibrated band and raw Monte-Carlo dropout band over example test weeks" loading="lazy">
+<figcaption>What to look at: example held-out weeks with three things drawn on each: the forecast, the raw dropout band, and the calibrated band, plus the measured load. The raw band is narrow where the model feels confident and lets the truth walk out; the calibrated band is wider exactly where held-out weeks said it had to be, and the truth rides inside it, except on the weeks marked as regime breaks. What it tells us: the difference between a confident band and an honest one is visible week by week, and the honest one admits its blind days.</figcaption>
+</figure>
+
+<p>Caveats, because the machine stopped here and not at perfection. Coverage by hour of day is not flat: around 99 percent at night, nearer 90 in the daytime; the daytime hours are where residual behaviour is richest, and it is the one number I would improve first. The mask list encodes one jurisdiction's pandemic calendar; it is a statement about this city in 2020 and 2021, not a general regime-break detector. And 94.91 is not 95.00; it is 94.91 measured on 10191 held-out origins, which is as close as I have and as honest as I am going to make it.</p>
+
+<nav class="post-nav"><a class="post-nav__prev" href="bands-go-wrong-on-one-side.html">&lsaquo; When the band goes wrong on one side</a>
+<a class="post-nav__home" href="index.html">This sub-project</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The new model's scorecard · Doctoral Research Notes &amp; Projects · Venturo</title>
+<meta name="post-month" content="2026-11">
+<meta name="sources" content="Adv_Weather_Energy/results_v7/compare/table_contexts.md;Adv_Weather_Energy/PROJECT_NOTES.md">
+<link rel="stylesheet" href="../../css/style.css">
+<meta name="description" content="The audit said a forecast needs a theory of why last week is wrong, not just a correction for weather. So I built one. AWE-RAP starts from retrieval…">
+<link rel="canonical" href="https://venturo.au/research/awe-rap/awe-rap-scorecard.html">
+<meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Venturo">
+<meta property="og:title" content="The new model&#x27;s scorecard · Doctoral Research Notes &amp; Projects · Venturo">
+<meta property="og:description" content="The audit said a forecast needs a theory of why last week is wrong, not just a correction for weather. So I built one. AWE-RAP starts from retrieval…">
+<meta property="og:url" content="https://venturo.au/research/awe-rap/awe-rap-scorecard.html">
+<meta property="og:image" content="https://venturo.au/img/rishi.jpg">
+<meta name="author" content="Rishi Malyala">
+<script data-goatcounter="https://venturo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-58J52PVQ');</script>
+</head>
+<body>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-58J52PVQ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+
+<header class="site-head"><div class="container">
+<a class="brand" href="../../index.html">Venturo</a>
+<nav class="site-nav">
+<a href="../../index.html">Home</a>
+<a href="../../while-the-market-sleeps/index.html">While the Market Sleeps</a>
+<a href="../../upcoming.html">Upcoming</a>
+<a class="current" href="../index.html">Doctoral Research Notes &amp; Projects</a>
+</nav>
+</div></header>
+
+<main class="page">
+<div class="container">
+<article class="chapter">
+<nav class="breadcrumb"><a href="../../index.html">Home</a> &rsaquo; <a href="../index.html">Doctoral Research Notes &amp; Projects</a> &rsaquo; <a href="index.html">AWE-RAP: analog retrieval forecaster</a> &rsaquo; <span>The new model's scorecard</span></nav>
+<p class="note-date">November 2026 · Research note</p>
+<h1>The new model's scorecard</h1>
+
+<p>The audit said a forecast needs a theory of why last week is wrong, not just a correction for weather. So I built one. AWE-RAP starts from retrieval rather than regression: for each target day it retrieves the analog days that actually resemble it (from the last five weeks, the same stretch of last year, the year before) and attends over them, weighted by how similar their situation is. A learned transfer function then moves an analog's load profile to the target day, given the difference in weather and calendar between the two; a feedback channel carries the model's own recent errors forward with learned decay, which is the machine version of noticing the city has been running low all week; and the model keeps updating online as the week unfolds. It is trained on simulated forecast weather from the first batch, and it reduces to the old correction model if you force it to use only last week as its analog; the good past lives inside it as a special case.</p>
+
+<p>The comparison protocol was built to remove every excuse I could have made: the exact same test, origins and truth as the correction project, scored against the best of thirteen tuned configurations of GPI-DSSM chosen per context (best singles and three-seed ensembles), plus an extended test block with a full summer and Christmas that the older models had never seen. A model wins a context only if it beats whichever configuration is best there. Now the numbers, in megawatts mean absolute error on the canonical test with forecast weather.</p>
+
+<ul>
+<li>Weekly persistence 1.456. Best single GPI-DSSM 1.347; its three-seed ensemble 1.293.</li>
+<li>AWE-RAP single 0.912, across seeds within 0.018; three-seed ensemble 0.885, 31 percent under the best ensemble it is allowed to pick.</li>
+<li>Two outside references: a pretrained time-series foundation model (Chronos-2, zero-shot) lands at 1.072, and gradient-boosted trees at 1.390.</li>
+</ul>
+
+<p>The shape of the win is the part that survived the audit's logic. With observed weather it is 0.825 against 1.209. Root-mean-square error 1.417 versus 2.208; the disaster steps are where the margin grows largest. Day-one error 0.678 against 1.336. Hot steps 1.378 against 2.384. Holiday and event steps 0.798 against 1.506; the category that was three times its share of the error is now the model's best category. And March 2020, the month no copy of last week could survive: 1.459 against 3.107.</p>
+
+<figure class="fig">
+<p class="fig-finding">The scoreboard: AWE-RAP against persistence and the strongest old model, context by context.</p>
+<img src="../img/awe7_scoreboard_vs_persistence.png" alt="Scoreboard of test errors across contexts" loading="lazy">
+<figcaption>What to look at: bars of error per scoring context, lower is better, with weekly persistence as the floor reference and the best older configuration behind every win claim. The new model's bars sit below both in nearly every context; a handful stand taller, and the text names them. What it tells us: the scoreboard is deliberately cruel. A win counts only against whichever older configuration is best in that context, so the pattern of low bars is not a victory over a straw man but over thirteen competitors, picked battleground by battleground.</figcaption>
+</figure>
+
+<figure class="fig">
+<p class="fig-finding">The margin holds from tomorrow to a week out, where the correction models used to fade.</p>
+<img src="../img/awe7_mae_by_lead_day.png" alt="Error by lead day for the new model against the field" loading="lazy">
+<figcaption>What to look at: error against lead day for the new model, the strongest older ensemble, and weekly persistence. The correction models trained on perfect weather used to start ahead and lose their edge by the far end of the week; here the gap holds across all seven days, at its widest where the forecast weather itself is least reliable. What it tells us: training on believable forecasts from the first batch paid for itself. Robustness at day seven is not painted on at the end; it has to be baked in before the model ever learns to trust the sky.</figcaption>
+</figure>
+
+<h2>Where it still loses</h2>
+
+<p>It loses where its honesty rules require me to say it loses: summer working-day afternoons, 3.032 against the old model's 2.148 (41 percent worse), because the error-feedback channel picks up a hot day's residual and drags it into the next afternoon; the fix is to gate feedback on the situation, and it is on the list. May 2021, 8.2 percent worse, the same class of miss: a gentle month punishes a model built for shocks. On the extended test it is 1.283 against 1.640, 22 percent better, with persistence there at 2.746; in total it wins 52 of 55 contexts as a single model and 51 of 55 against ensembles. The Diebold-Mariano tests, the standard way to ask whether a gap between two forecast series is real or noise, return p = 0.0032 on the canonical test, 8.3e-09 on the extended block and 1.2e-10 combined: the edge is not luck of the draw, at least against these baselines on these weeks.</p>
+
+<figure class="fig">
+<p class="fig-finding">Week by week, the forecast bends at the break that persistence recites straight through.</p>
+<img src="../img/awe7_example_weeks.png" alt="Example test weeks with measured demand, persistence and the retrieval forecast" loading="lazy">
+<figcaption>What to look at: several held-out weeks carrying the measured load, persistence's copy of the previous week, and the new model's forecast. On quiet weeks the three traces sit on each other; at a level shift the copy recites the old week while the retrieval forecast bends to the new one, and the losses the note admits are visible as honest misses rather than averages. What it tells us: contexts and p-values rank models, but the forecast is consumed one week at a time, and this is what the win actually looks like on the page.</figcaption>
+</figure>
+
+<p>Taking the parts away tells you what the machine is really made of. Without the synthetic regime-shock augmentation, invented occupancy breaks that let the model practise lockdowns that never happened in its training years, error rises to 1.390, back to where the plain models live.</p>
+
+<figure class="fig">
+<p class="fig-finding">Taking the parts away: the regime-shock training is the load-bearing wall.</p>
+<img src="../img/awe7_ablation.png" alt="Ablation of model components" loading="lazy">
+<figcaption>What to look at: error when each component is removed in turn. Pull out the shock augmentation and the model falls back to ordinary-model territory; remove the analogs or the error feedback and the climb is smaller. The lesson sits in the tallest bar, not the architecture. What it tells us: the load-bearing component is not a network design at all but a curriculum. Teaching the model that levels can move matters more than any machinery bolted around that idea.</figcaption>
+</figure>
+
+<p>Caveats in the same register as everything before. The test weeks are one city and two unusual years; 52 of 55 wins is a claim about these contexts, chosen honestly but still chosen. The analog set is fixed by hand (five weeks, one year, two years back), and I have not swept it as carefully as I swept everything else. The online updates make the model stateful, which complicates reproducibility in a way a checkpoint does not. And the foundation model is a zero-shot guest: fine-tuned, its 1.072 might move. What I will claim, and the paper claims: on this test, against the strongest per-context configuration of my own previous architecture and against standard baselines, retrieval with a transfer function and error memory is the best forecaster I have built, and the one component that matters most is not an architecture at all. It is having trained for the week where everything changes.</p>
+
+<nav class="post-nav"><a class="post-nav__prev" href="why-last-week-is-hard.html">&lsaquo; Why last week is the hardest part</a>
+<a class="post-nav__home" href="index.html">This sub-project</a>
+<a class="post-nav__next" href="thirty-eight-rooftops.html">Thirty-eight rooftops &rsaquo;</a></nav>
+</article>
+</div>
+</main>
+<footer class="site-foot">© 2026 Rishi Malyala · Venturo</footer>
+</body>
+</html>

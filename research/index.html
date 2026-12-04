@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Research notes · Venturo</title>
+<title>Doctoral Research Notes &amp; Projects · Venturo</title>
 <link rel="stylesheet" href="../css/style.css">
-<meta name="description" content="A public lab notebook from my forecasting research: neural networks predicting how much electricity a Sydney substation will carry a week ahead, and how…">
+<meta name="description" content="My doctoral research at UNSW is about forecasting with neural networks: how much electricity a Sydney substation will carry a week from now, and how much…">
 <link rel="canonical" href="https://venturo.au/research/">
 <meta name="keywords" content="Rishi Malyala, Rishi M, Rishi, Malyala, Venturo, electrical engineer Sydney, AECOM, UNSW PhD researcher, AI forecasting, solar forecasting, prediction intervals, probabilistic forecasting, quantile regression, neural networks, algorithmic trading, While the Market Sleeps, overnight stock returns">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Venturo">
-<meta property="og:title" content="Research notes · Venturo">
-<meta property="og:description" content="A public lab notebook from my forecasting research: neural networks predicting how much electricity a Sydney substation will carry a week ahead, and how…">
+<meta property="og:title" content="Doctoral Research Notes &amp; Projects · Venturo">
+<meta property="og:description" content="My doctoral research at UNSW is about forecasting with neural networks: how much electricity a Sydney substation will carry a week from now, and how much…">
 <meta property="og:url" content="https://venturo.au/research/">
 <meta property="og:image" content="https://venturo.au/img/rishi.jpg">
 <meta name="author" content="Rishi Malyala">
@@ -27,97 +27,146 @@
 <a href="../index.html">Home</a>
 <a href="../while-the-market-sleeps/index.html">While the Market Sleeps</a>
 <a href="../upcoming.html">Upcoming</a>
-<a class="current" href="index.html">Research</a>
+<a class="current" href="index.html">Doctoral Research Notes &amp; Projects</a>
 </nav>
 </div></header>
 
 <main class="page">
 <div class="container">
-<p class="research-subtitle">AI forecasting for power systems</p>
-<h1>Research notes</h1>
-<p class="research-intro">A public lab notebook from my forecasting research: neural networks predicting how much electricity a Sydney substation will carry a week ahead, and how much solar its rooftops will send back. These notes follow the work as it actually happened: the questions, the numbers, the bugs that mattered more than the architectures, and the honest edges of every claim. Nothing here is polished into certainty.</p>
+<p class="research-subtitle">My PhD, in the open</p>
+<h1>Doctoral Research Notes &amp; Projects</h1>
+<p class="research-intro">My doctoral research at UNSW is about forecasting with neural networks: how much electricity a Sydney substation will carry a week from now, and how much solar its rooftops will send back. This section is the work as it actually happened, organised into the five projects it belongs to. Each sub-project has its own detailed page with a dated timeline and figures, followed by the notes written along the way: the questions, the real numbers, the bugs that mattered more than the architectures, and the honest edges of every claim. Nothing here is polished into certainty.</p>
 
-<article class="post-item" data-month="2026-11">
-<p class="note-date">November 2026</p>
-<a href="thirty-eight-rooftops.html">Thirty-eight rooftops</a>
-<p class="post-summary">The retrieval model leaves the substation behind and moves to campus rooftop solar (thirty-eight buildings, a different metric, a simulated sky) and wins 28 of 29 scoring contexts.</p>
+<h2 class="featured-head">The five sub-projects</h2>
+<div class="subproject-grid">
+
+<a class="subproject-card" href="demand-prediction-intervals/index.html">
+<h2>Prediction intervals for substation demand</h2>
+<p class="subproject-card__summary">From sampling a dropout model many times to calibrating the band properly: teaching a forecast to say &ldquo;I am 95 percent sure&rdquo; and making it true.</p>
+<p class="subproject-card__meta">February 2025 to October 2026 &middot; 6 notes</p>
+</a>
+
+<a class="subproject-card" href="building-pv-forecasting/index.html">
+<h2>Building-level solar PV forecasting</h2>
+<p class="subproject-card__summary">The move from demand to rooftop photovoltaics: scaling campus roofs onto one axis, and drawing uncertainty bands that finally respect the clock.</p>
+<p class="subproject-card__meta">March 2026 to August 2026 &middot; 2 notes</p>
+</a>
+
+<a class="subproject-card" href="gpi-dssm-history-length/index.html">
+<h2>How much history does GPI-DSSM need?</h2>
+<p class="subproject-card__summary">A sweep from one day to six weeks of input history, and then the better question: not how long the window should be, but what to put inside it.</p>
+<p class="subproject-card__meta">October 2026 to December 2026 &middot; 2 notes</p>
+</a>
+
+<a class="subproject-card" href="gpi-dssm-adv-weather/index.html">
+<h2>GPI-DSSM-Adv Weather</h2>
+<p class="subproject-card__summary">Teaching the substation model to read a week of weather forecasts, finding out what each weather variable is really worth, and testing every step of that teaching for significance.</p>
+<p class="subproject-card__meta">October 2026 to December 2026 &middot; 3 notes</p>
+</a>
+
+<a class="subproject-card" href="awe-rap/index.html">
+<h2>AWE-RAP: analog retrieval forecaster</h2>
+<p class="subproject-card__summary">A new model family built to beat the old one: retrieval over analog days, learned weather transfer and an error memory, tested on the substation and on campus rooftops.</p>
+<p class="subproject-card__meta">November 2026 &middot; 3 notes</p>
+</a>
+
+</div>
+
+<h2 class="featured-head">All notes, newest first</h2>
+
+<article class="post-item" data-month="2026-12">
+<p class="note-date">December 2026</p>
+<a href="gpi-dssm-adv-weather/second-season-significance.html">A second season, eight seeds, and a significance test for every step</a>
+<p class="post-summary">The weather model faces a second, harder test season with summer and Christmas in it, eight training seeds, and a Diebold-Mariano test for every step of its development. Some of the wins turn out to be solid. Some of them are not.</p>
+</article>
+
+<article class="post-item" data-month="2026-12">
+<p class="note-date">December 2026</p>
+<a href="gpi-dssm-history-length/what-to-feed-the-model.html">What to feed the model: the calendar beats a week-ago copy</a>
+<p class="post-summary">A week of history is enough, so the question becomes what to put in the window. A holiday calendar cuts the error noticeably; a copy of last week makes it worse, even though copying last week is the best forecast there is.</p>
 </article>
 
 <article class="post-item" data-month="2026-11">
 <p class="note-date">November 2026</p>
-<a href="awe-rap-scorecard.html">The new model's scorecard</a>
-<p class="post-summary">Analog retrieval, weather transfer and error memory against every excuse: 52 of 55 contexts won against the strongest configuration of the old model, and the two where it still loses.</p>
+<a href="awe-rap/thirty-eight-rooftops.html">Thirty-eight rooftops</a>
+<p class="post-summary">The retrieval model leaves the substation behind and moves to campus rooftop solar: thirty-eight buildings, a different metric, a simulated sky, and a win in nearly every scoring context.</p>
 </article>
 
 <article class="post-item" data-month="2026-11">
 <p class="note-date">November 2026</p>
-<a href="why-last-week-is-hard.html">Why last week is the hardest part</a>
+<a href="awe-rap/awe-rap-scorecard.html">The new model's scorecard</a>
+<p class="post-summary">Analog retrieval, weather transfer and error memory against every excuse: nearly every context won against the strongest configuration of the old model, and the two where it still loses.</p>
+</article>
+
+<article class="post-item" data-month="2026-11">
+<p class="note-date">November 2026</p>
+<a href="awe-rap/why-last-week-is-hard.html">Why last week is the hardest part</a>
 <p class="post-summary">An audit of the test itself: two months of lockdowns carry most of the baseline's error, holidays weigh three times their share, and a no-learning analog method nearly matches a year of deep learning.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="correcting-last-week.html">Correcting last week instead of guessing the level</a>
+<a href="gpi-dssm-adv-weather/correcting-last-week.html">Correcting last week instead of guessing the level</a>
 <p class="post-summary">The turning point: feed the model the forecast week's weather and make it predict the correction to last week. The first version to beat copy-last-week at every lead day.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="cisp-weather-weighting.html">Teaching the model which weather matters</a>
+<a href="gpi-dssm-adv-weather/cisp-weather-weighting.html">Teaching the model which weather matters</a>
 <p class="post-summary">Thirteen weather variables, and dumping them all in makes the model worse. An information-based weighting decides what each variable deserves before training begins.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="how-much-history.html">How much history does a forecast need?</a>
+<a href="gpi-dssm-history-length/how-much-history.html">How much history does a forecast need?</a>
 <p class="post-summary">A sweep from one day to six weeks of input history: a single week wins, longer memories cost more and forecast worse, and the baseline refuses to be beaten.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="calibrating-the-95-percent-band.html">Calibrating the 95 percent band</a>
+<a href="demand-prediction-intervals/calibrating-the-95-percent-band.html">Calibrating the 95 percent band</a>
 <p class="post-summary">Ratios instead of distances, an honest interleaved split, and masking the lockdown weeks from the fit: the uncertainty band finally says what it means, for normal weeks.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="bands-go-wrong-on-one-side.html">When the band goes wrong on one side</a>
-<p class="post-summary">A beautiful model, a 83 percent band, and every miss on the same edge: what asymmetry says about the difference between the weeks you measured and the weeks you meet.</p>
+<a href="demand-prediction-intervals/bands-go-wrong-on-one-side.html">When the band goes wrong on one side</a>
+<p class="post-summary">A beautiful model, a band that misses, and every miss on the same edge: what asymmetry says about the difference between the weeks you measured and the weeks you meet.</p>
 </article>
 
 <article class="post-item" data-month="2026-10">
 <p class="note-date">October 2026</p>
-<a href="what-the-data-taught-me.html">What the data taught me</a>
+<a href="demand-prediction-intervals/what-the-data-taught-me.html">What the data taught me</a>
 <p class="post-summary">The missing midnights that smeared every week-ago comparison, the weather feed running ten hours out of phase, and the zeros that were silence wearing a number.</p>
 </article>
 
 <article class="post-item" data-month="2026-08">
 <p class="note-date">August 2026</p>
-<a href="solar-prediction-intervals.html">Drawing bands around a solar forecast</a>
-<p class="post-summary">The solar model's uncertainty band covers the truth a fifth as often as it should, and the midnight shelf that reappears wherever calibration ignores the clock.</p>
+<a href="building-pv-forecasting/solar-prediction-intervals.html">Drawing bands around a solar forecast</a>
+<p class="post-summary">The solar model's uncertainty band covers the truth far less often than it should, and the midnight shelf that reappears wherever calibration ignores the clock.</p>
 </article>
 
 <article class="post-item" data-month="2026-07">
 <p class="note-date">July 2026</p>
-<a href="mc-dropout-bands.html">Uncertainty bands and the calibration idea</a>
+<a href="demand-prediction-intervals/mc-dropout-bands.html">Uncertainty bands and the calibration idea</a>
 <p class="post-summary">Coverage, measured at last: how many passes through a dropout model you need (fewer than you think), and the counting argument that turns a raw spread into a promise.</p>
 </article>
 
 <article class="post-item" data-month="2026-03">
 <p class="note-date">March 2026</p>
-<a href="starting-with-building-pv.html">Starting on building-level solar</a>
+<a href="building-pv-forecasting/starting-with-building-pv.html">Starting on building-level solar</a>
 <p class="post-summary">The move from demand to rooftop photovoltaics: what to predict, how to scale thirty-odd roofs onto one axis, and the default date that quietly lied for weeks.</p>
 </article>
 
 <article class="post-item" data-month="2025-03">
 <p class="note-date">March 2025</p>
-<a href="three-quantile-models.html">Three models for one band</a>
-<p class="post-summary">Instead of sampling one model many times, train three copies to aim directly at the low, middle and high of the band, the first attempt at taking uncertainty seriously.</p>
+<a href="demand-prediction-intervals/three-quantile-models.html">Three models for one band</a>
+<p class="post-summary">Instead of sampling one model many times, train three copies to aim directly at the low, middle and high of the band: the first attempt at taking uncertainty seriously.</p>
 </article>
 
 <article class="post-item" data-month="2025-02">
 <p class="note-date">February 2025</p>
-<a href="forecasting-a-city-substation.html">Forecasting a city substation a week ahead</a>
+<a href="demand-prediction-intervals/forecasting-a-city-substation.html">Forecasting a city substation a week ahead</a>
 <p class="post-summary">Where the research began: one Sydney substation, a transformer-recurrent network on the cluster, and a confidence band nobody had yet checked meant anything.</p>
 </article>
 

@@ -1,53 +1,327 @@
 {
-  "Fig03_development_path.png": {"from": "GPI_DSSM_Adv_Weather/paper_figures/Fig03_development_path.png"},
-  "Fig05_main_vs_MCdropout_test_windows.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig05_main_vs_MCdropout_test_windows.png"},
-  "Fig05_where_weather_adds_value.png": {"from": "GPI_DSSM_Adv_Weather/paper_figures/Fig05_where_weather_adds_value.png"},
-  "Fig07_reliability_diagram.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig07_reliability_diagram.png"},
-  "Fig15_regime_break_calibration.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig15_regime_break_calibration.png"},
-  "Fig1_error_vs_history_length.png": {"from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig1_error_vs_history_length.png"},
-  "Fig4_cisp_prior_heatmap.png": {"from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig4_cisp_prior_heatmap.png"},
-  "awe7_ablation.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig6_ablation.png"},
-  "awe7_scoreboard_vs_persistence.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig1_scoreboard_vs_persistence.png"},
-  "awe7_mae_by_lead_day.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig2_mae_by_lead_day.png"},
-  "awe7_mae_by_month.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig3_mae_by_month.png"},
-  "awe7_example_weeks.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig4_example_weeks.png"},
-  "awe7_attention_analogs.png": {"from": "Adv_Weather_Energy/results_v7/compare/Fig5_attention_analogs.png"},
-  "awe2_example_weeks.png": {"from": "Adv_Weather_Energy/results_v2/compare/Fig4_example_weeks.png"},
-  "unisolar_scoreboard_vs_persistence.png": {"from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig1_scoreboard_vs_persistence.png"},
-  "unisolar_sky_and_season.png": {"from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig3_sky_and_season.png"},
-  "us_mae_by_lead_day.png": {"from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig2_mae_by_lead_day.png"},
-  "us_example_days.png": {"from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig4_example_days.png"},
-  "sl_mae_by_day_ahead.png": {"from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig2_MAE_by_day_ahead.png"},
-  "sl_example_test_weeks.png": {"from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig3_example_test_weeks.png"},
-  "sl_training_curves.png": {"from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig4_training_curves.png"},
-  "mg_data_and_split.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig02_data_and_split.png"},
-  "mg_forecast_reference_window.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig03_forecast_reference_window.png"},
-  "mg_forecast_test_windows.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig04_forecast_test_windows.png"},
-  "mg_zoom_trough_and_peak.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig06_zoom_trough_and_peak.png"},
-  "mg_hourly_coverage.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig10_conditional_coverage_hour.png"},
-  "mg_coverage_by_context.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig11_conditional_coverage_lead_month_temperature.png"},
-  "mg_adaptivity.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig12_adaptivity_width_vs_error.png"},
-  "mg_calibration_mechanism.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig14_calibration_mechanism.png"},
-  "mg_level_shift.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig16_recent_level_shift.png"},
-  "mg_ensemble_size.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig17_ensemble_size.png"},
-  "mg_ensemble_members.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig18_ensemble_members.png"},
-  "mg_test_timeline.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig19_test_period_timeline.png"},
-  "mg_band_position.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig20_error_and_band_position.png"},
-  "mg_design_evolution.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig21_design_evolution_reference_window.png"},
-  "amc_band_plot.png": {"from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/Advanced_MC_EnCQR_v8_Plot.png"},
-  "encqr_cqr_plot.png": {"from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/CQR_v6_Plot.png"},
-  "encqr_mc_plot.png": {"from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/EnCQR_MC_Plot.png"},
-  "encqr_addcal_plot.png": {"from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/MQ_AddCal_Plot_v5.png"},
-  "aw1_error_vs_n_weather.png": {"from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig1_error_vs_n_weather.png"},
-  "aw1_shapley_vs_correlation.png": {"from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig5_shapley_vs_correlation.png"},
-  "awp_cisp_prior.png": {"from": "GPI_DSSM_Adv_Weather/paper_figures/Fig07_CISP_prior.png"},
-  "awp_error_by_lead_day.png": {"from": "GPI_DSSM_Adv_Weather/paper_figures/Fig04_error_by_lead_day.png"},
-  "awp_ablation_head.png": {"from": "GPI_DSSM_Adv_Weather/paper_figures/Fig09_ablation_weighting_and_head.png"},
-  "blf_v15_losscurve.png": {"from": "Building_Level_Forecasts/BLF_MC_v15_Campus1_Site27_LossCurve.png"},
-  "blf_v17_losscurve.png": {"from": "Building_Level_Forecasts/BLF_MC_v17_Campus1_Site27_LossCurve.png"},
-  "blf_v18_heldout.png": {"from": "Building_Level_Forecasts/BLF_MC_v18_Campus1_Site27_20220317_1130_heldout.png"},
-  "blf_v19_heldout.png": {"from": "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_20220317_1130_heldout.png"},
-  "blf_v20_heldout.png": {"from": "Building_Level_Forecasts/BLF_MC_v20_Campus1_Site27_20220317_1130_heldout.png"},
-  "blf_v19_losscurve.png": {"from": "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_LossCurve.png"},
-  "blf_v20_losscurve.png": {"from": "Building_Level_Forecasts/BLF_MC_v20_Campus1_Site27_LossCurve.png"}
+ "Fig03_development_path.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig03_development_path.png"
+ },
+ "Fig05_main_vs_MCdropout_test_windows.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig05_main_vs_MCdropout_test_windows.png"
+ },
+ "Fig05_where_weather_adds_value.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig05_where_weather_adds_value.png"
+ },
+ "Fig07_reliability_diagram.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig07_reliability_diagram.png"
+ },
+ "Fig15_regime_break_calibration.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig15_regime_break_calibration.png"
+ },
+ "Fig1_error_vs_history_length.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig1_error_vs_history_length.png"
+ },
+ "Fig4_cisp_prior_heatmap.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig4_cisp_prior_heatmap.png"
+ },
+ "amc_band_plot.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/Advanced_MC_EnCQR_v8_Plot.png"
+ },
+ "aw1_error_vs_n_weather.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig1_error_vs_n_weather.png"
+ },
+ "aw1_shapley_vs_correlation.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v1/compare/Fig5_shapley_vs_correlation.png"
+ },
+ "aw4_contributions.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v4/compare/Fig6_contributions.png"
+ },
+ "aw6_fa_prior.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v6/compare/Fig3_forecast_aware_prior.png"
+ },
+ "aw6_lead_day.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v6/compare/Fig2_mae_by_lead_day.png"
+ },
+ "aw7_dev_path.png": {
+  "script": "research_src/figs/aw7_dev_path.py",
+  "data": ["GPI_DSSM_Adv_Weather/results_v7/compare/table_v7.md"]
+ },
+ "aw7_lead_day.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v7/compare/Fig_v7_2_extended_by_lead_day.png"
+ },
+ "aw7_no_encoder.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v7/compare/Fig_v7_3_no_encoder.png"
+ },
+ "aw7_tiers_seeds.png": {
+  "from": "GPI_DSSM_Adv_Weather/results_v7/compare/Fig_v7_1_T13_vs_T17_seeds.png"
+ },
+ "awe2_example_weeks.png": {
+  "from": "Adv_Weather_Energy/results_v2/compare/Fig4_example_weeks.png"
+ },
+ "awe7_ablation.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig6_ablation.png"
+ },
+ "awe7_attention_analogs.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig5_attention_analogs.png"
+ },
+ "awe7_example_weeks.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig4_example_weeks.png"
+ },
+ "awe7_mae_by_lead_day.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig2_mae_by_lead_day.png"
+ },
+ "awe7_mae_by_month.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig3_mae_by_month.png"
+ },
+ "awe7_scoreboard_vs_persistence.png": {
+  "from": "Adv_Weather_Energy/results_v7/compare/Fig1_scoreboard_vs_persistence.png"
+ },
+ "awe_dev_path.png": {
+  "data": [
+   "Adv_Weather_Energy/results_v7/compare/table_contexts.md"
+  ],
+  "script": "research_src/figs/awe_dev_path.py"
+ },
+ "awe_ext_months.png": {
+  "data": [
+   "Adv_Weather_Energy/results_v7/compare/table_contexts.md"
+  ],
+  "script": "research_src/figs/awe_ext_months.py"
+ },
+ "awe_field.png": {
+  "data": [
+   "Adv_Weather_Energy/results_v7/compare/table_contexts.md"
+  ],
+  "script": "research_src/figs/awe_field.py"
+ },
+ "awe_potential_vs_temperature.png": {
+  "from": "Adv_Weather_Energy/results_v7/awe7_T17_s42/potential_vs_temperature.png"
+ },
+ "awe_pv_weather_tiers.png": {
+  "data": [
+   "Adv_Weather_Energy/unisolar/PROJECT_NOTES.md"
+  ],
+  "script": "research_src/figs/awe_pv_weather_tiers.py"
+ },
+ "awe_shock_sensitivity.png": {
+  "data": [
+   "Adv_Weather_Energy/PROJECT_NOTES.md"
+  ],
+  "script": "research_src/figs/awe_shock_sensitivity.py"
+ },
+ "awp_ablation_head.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig09_ablation_weighting_and_head.png"
+ },
+ "awp_architecture_ncfa.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig02_architecture_GPI-DSSM-NC-FA.png"
+ },
+ "awp_cisp_prior.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig07_CISP_prior.png"
+ },
+ "awp_data_signal.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig01_data_and_weather_signal.png"
+ },
+ "awp_error_by_lead_day.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig04_error_by_lead_day.png"
+ },
+ "awp_example_weeks.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig06_example_weeks.png"
+ },
+ "awp_fa_cisp.png": {
+  "from": "GPI_DSSM_Adv_Weather/paper_figures/Fig08_forecast_aware_CISP.png"
+ },
+ "blf_bias_by_hour.png": {
+  "data": [
+   "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_20220317_1130_heldout.csv"
+  ],
+  "script": "research_src/figs/blf_bias_by_hour.py"
+ },
+ "blf_coverage_ladder.png": {
+  "data": [
+   "Building_Level_Forecasts/PROJECT_NOTES.md"
+  ],
+  "script": "research_src/figs/blf_coverage_ladder.py"
+ },
+ "blf_full_run_losscurve.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v18_Campus1_Site27_LossCurve.png"
+ },
+ "blf_peak_misses.png": {
+  "data": [
+   "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_20220317_1130_heldout.csv"
+  ],
+  "script": "research_src/figs/blf_peak_misses.py"
+ },
+ "blf_raw_vs_calibrated_band.png": {
+  "data": [
+   "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_20220317_1130_heldout.csv"
+  ],
+  "script": "research_src/figs/blf_raw_vs_calibrated_band.py"
+ },
+ "blf_stale_date_heldout.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v15_Campus1_Site27_20190201_0000_heldout.png"
+ },
+ "blf_v15_losscurve.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v15_Campus1_Site27_LossCurve.png"
+ },
+ "blf_v17_losscurve.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v17_Campus1_Site27_LossCurve.png"
+ },
+ "blf_v18_heldout.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v18_Campus1_Site27_20220317_1130_heldout.png"
+ },
+ "blf_v19_heldout.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_20220317_1130_heldout.png"
+ },
+ "blf_v19_losscurve.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v19_Campus1_Site27_LossCurve.png"
+ },
+ "blf_v20_heldout.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v20_Campus1_Site27_20220317_1130_heldout.png"
+ },
+ "blf_v20_losscurve.png": {
+  "from": "Building_Level_Forecasts/BLF_MC_v20_Campus1_Site27_LossCurve.png"
+ },
+ "encqr_addcal_plot.png": {
+  "from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/MQ_AddCal_Plot_v5.png"
+ },
+ "encqr_cqr_plot.png": {
+  "from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/CQR_v6_Plot.png"
+ },
+ "encqr_mc_plot.png": {
+  "from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/EnCQR_MC_Plot.png"
+ },
+ "encqr_mc_v3_band.png": {
+  "from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/EnCQR_MC_Plot_v3.png"
+ },
+ "encqr_mq_mcscaledcal.png": {
+  "from": "Multi_GPU_ConfidenceInterval/EnCQR_ConfidenceInterval/MQ_MCScaledCal_Plot.png"
+ },
+ "mg_adaptivity.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig12_adaptivity_width_vs_error.png"
+ },
+ "mg_band_position.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig20_error_and_band_position.png"
+ },
+ "mg_calibration_mechanism.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig14_calibration_mechanism.png"
+ },
+ "mg_coverage_by_context.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig11_conditional_coverage_lead_month_temperature.png"
+ },
+ "mg_data_and_split.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig02_data_and_split.png"
+ },
+ "mg_design_evolution.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig21_design_evolution_reference_window.png"
+ },
+ "mg_ensemble_members.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig18_ensemble_members.png"
+ },
+ "mg_ensemble_size.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig17_ensemble_size.png"
+ },
+ "mg_forecast_reference_window.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig03_forecast_reference_window.png"
+ },
+ "mg_forecast_test_windows.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig04_forecast_test_windows.png"
+ },
+ "mg_hourly_coverage.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig10_conditional_coverage_hour.png"
+ },
+ "mg_level_shift.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig16_recent_level_shift.png"
+ },
+ "mg_test_timeline.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig19_test_period_timeline.png"
+ },
+ "mg_zoom_trough_and_peak.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig06_zoom_trough_and_peak.png"
+ },
+ "mgci_ablation_ladder.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig09_ablation_study.png"
+ },
+ "mgci_coverage_width_score.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig08_coverage_width_interval_score.png"
+ },
+ "mgci_headline_metrics.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig22_headline_metrics.png"
+ },
+ "mgci_horizon_profile.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig13_horizon_profile.png"
+ },
+ "mgci_method_pipeline.png": {
+  "from": "Multi_GPU_ConfidenceInterval/advanced_MC_EnCQR/paper_figures/Fig01_method_pipeline.png"
+ },
+ "seq2_inputs_mae.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v2/compare/Fig1_inputs_MAE.png"
+ },
+ "seq2_mae_by_hour.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v2/compare/Fig3_MAE_by_hour.png"
+ },
+ "seq2_mae_by_lead_day.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v2/compare/Fig2_MAE_by_lead_day.png"
+ },
+ "seq2_seed_spread.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.csv"
+  ],
+  "script": "research_src/figs/seq2_seed_spread.py"
+ },
+ "sl_example_test_weeks.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig3_example_test_weeks.png"
+ },
+ "sl_mae_by_day_ahead.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig2_MAE_by_day_ahead.png"
+ },
+ "sl_training_curves.png": {
+  "from": "GPI_DSSM_SequenceLength/results_v1/compare/Fig4_training_curves.png"
+ },
+ "sls_arms_vs_naive.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md"
+  ],
+  "script": "research_src/figs/seqlen_subpage_figs.py"
+ },
+ "sls_best_epoch.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md"
+  ],
+  "script": "research_src/figs/seqlen_subpage_figs.py"
+ },
+ "sls_length_mape.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md"
+  ],
+  "script": "research_src/figs/seqlen_subpage_figs.py"
+ },
+ "sls_length_vs_cost.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md"
+  ],
+  "script": "research_src/figs/seqlen_subpage_figs.py"
+ },
+ "sls_win_rate.png": {
+  "data": [
+   "GPI_DSSM_SequenceLength/results_v1/compare/table_seqlen.md",
+   "GPI_DSSM_SequenceLength/results_v2/compare/table_inputs.md"
+  ],
+  "script": "research_src/figs/seqlen_subpage_figs.py"
+ },
+ "unisolar_attention_analogs.png": {
+  "from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig5_attention_analogs.png"
+ },
+ "unisolar_scoreboard_vs_persistence.png": {
+  "from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig1_scoreboard_vs_persistence.png"
+ },
+ "unisolar_sky_and_season.png": {
+  "from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig3_sky_and_season.png"
+ },
+ "us_example_days.png": {
+  "from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig4_example_days.png"
+ },
+ "us_mae_by_lead_day.png": {
+  "from": "Adv_Weather_Energy/unisolar/results_v1/compare/Fig2_mae_by_lead_day.png"
+ }
 }
